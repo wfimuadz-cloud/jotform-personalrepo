@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peratus: Pelajaran Visual</title>
+<style>
+  :root {
+    --bg-dark: #0e1017;
+    --stage-bg: #161925;
+    --ink: #ffffff;
+    --muted: #8e95b2;
+    --den-color: #00f0ff;
+    --den-bg: rgba(0, 240, 255, 0.25);
+    --num-color: #ffaa00;
+    --num-bg: rgba(255, 170, 0, 0.35);
+    --bad: #ff3366;
+    --good: #00e676;
+    --gold: #ffd700;
+    --vh: 100vh;
+  }
+  @supports (height: 100dvh) { :root { --vh: 100dvh; } }
+
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    height: var(--vh);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-dark);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+
+  /* The player always fits the viewport by BOTH width and height (16:9 stage + control bar) */
+  .player {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: max(300px, min(96vw, 980px, calc((var(--vh) - 132px) * 16 / 9)));
+  }
+
+  .screen {
+    --tm: 1;                       /* time multiplier for CSS transitions = 1 / playback speed */
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    container-type: inline-size;   /* every overlay sizes itself from the stage width (cqw) */
+    background: var(--stage-bg);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.8), 0 0 2px rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* Used while the lesson is fast-forwarded to a seek target: no animations, no sound */
+  .noanim, .noanim * { transition: none !important; animation: none !important; }
+  .paused .flash-screen, .paused .glow-pulse, .paused .den-alert, .paused .warn-shake { animation-play-state: paused; }
+
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* ---------- Floating callouts ---------- */
+  .callout-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
+
+  .callout-pill {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: max-content;
+    max-width: 90cqw;             /* long text wraps instead of running off the stage */
+    padding: clamp(5px, 1cqw, 10px) clamp(10px, 1.9cqw, 18px);
+    background: rgba(22, 25, 37, 0.92);
+    backdrop-filter: blur(12px);
+    border-radius: 999px;
+    border: 2px solid var(--muted);
+    color: #fff;
+    font-size: clamp(11px, 2.05cqw, 20px);
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+    transition: all calc(0.4s * var(--tm)) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .callout-pill.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .callout-pill.den  { border-color: var(--den-color); box-shadow: 0 0 20px rgba(0,240,255,0.4); color: var(--den-color); }
+  .callout-pill.num  { border-color: var(--num-color); box-shadow: 0 0 20px rgba(255,170,0,0.5); color: var(--num-color); }
+  .callout-pill.bad  { border-color: var(--bad);  box-shadow: 0 0 20px rgba(255,51,102,0.5); color: var(--bad); }
+  .callout-pill.good { border-color: var(--good); box-shadow: 0 0 20px rgba(0,230,118,0.5); color: var(--good); }
+  .callout-pill.gold { border-color: var(--gold); box-shadow: 0 0 20px rgba(255,215,0,0.5); color: var(--gold); }
+
+  /* ---------- Kinetic centre title ---------- */
+  .center-kinetic {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 92%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .center-kinetic.top { top: 12.5%; }
+
+  .title-kt {
+    font-size: clamp(24px, 6.4cqw, 66px);
+    line-height: 1.05;
+    font-weight: 900;
+    letter-spacing: -1px;
+    color: #fff;
+    text-transform: uppercase;
+    text-shadow: 0 10px 30px rgba(0,0,0,0.9);
+    opacity: 0;
+    transform: scale(0.4) translateY(30px);
+    transition: all calc(0.5s * var(--tm)) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .title-kt.show { opacity: 1; transform: scale(1) translateY(0); }
+
+  .sub-kt {
+    font-size: clamp(13px, 2.7cqw, 28px);
+    font-weight: 700;
+    color: var(--gold);
+    margin-top: 1cqw;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all calc(0.4s * var(--tm)) ease;
+  }
+  .sub-kt.show { opacity: 1; transform: translateY(0); }
+
+  .center-kinetic.compact .title-kt { font-size: clamp(20px, 4.2cqw, 44px); }
+  .center-kinetic.compact .sub-kt   { font-size: clamp(12px, 2.1cqw, 22px); margin-top: 0.4cqw; }
+
+  /* ---------- Flash overlay ---------- */
+  .flash-screen { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 25; border-radius: 24px; }
+  .flash-screen.red   { background: radial-gradient(circle, rgba(255,51,102,0.45) 0%, rgba(255,51,102,0) 70%); }
+  .flash-screen.green { background: radial-gradient(circle, rgba(0,230,118,0.45) 0%, rgba(0,230,118,0) 70%); }
+  .flash-screen.gold  { background: radial-gradient(circle, rgba(255,215,0,0.5) 0%, rgba(255,215,0,0) 70%); }
+  .flash-screen.go { animation: flashPulse calc(0.8s * var(--tm)) ease-out; }
+  @keyframes flashPulse {
+    0%   { opacity: 0; transform: scale(0.95); }
+    30%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1); }
+  }
+
+  /* ---------- Quiz card (right side; the working stays on the left) ---------- */
+  .qcard {
+    position: absolute;
+    right: 3%;
+    top: 50%;
+    width: max(44%, 190px);
+    max-width: 460px;
+    transform: translateY(-50%) scale(0.7);
+    background: rgba(22, 25, 37, 0.96);
+    border: 3px solid var(--gold);
+    border-radius: 24px;
+    padding: clamp(12px, 2.8cqw, 28px);
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.9), 0 0 40px rgba(255,215,0,0.25);
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+    transition: all calc(0.4s * var(--tm)) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .qcard.show { opacity: 1; pointer-events: auto; transform: translateY(-50%) scale(1); }
+  .qcard h3 { margin: 0 0 clamp(4px, 1cqw, 10px); color: var(--gold); font-size: clamp(14px, 3.1cqw, 30px); font-weight: 900; }
+  .qcard p  { margin: 0 0 clamp(10px, 2.4cqw, 24px); color: #e0e6ed; font-size: clamp(12px, 2.2cqw, 20px); line-height: 1.4; }
+  .qcard .highlight-frac { color: var(--num-color); font-weight: 900; font-size: 1.25em; }
+  .opts { display: flex; justify-content: center; gap: clamp(8px, 1.6cqw, 16px); }
+  .opts button {
+    flex: 1;
+    padding: clamp(8px, 1.4cqw, 14px) clamp(8px, 2cqw, 20px);
+    font-size: clamp(16px, 2.8cqw, 28px);
+    font-weight: 900;
+    color: #fff;
+    background: #282c42;
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  }
+  .opts button:hover {
+    background: var(--num-color);
+    color: #000;
+    transform: translateY(-4px) scale(1.06);
+    border-color: #fff;
+    box-shadow: 0 12px 25px rgba(255,170,0,0.5);
+  }
+  .t-red { fill: #ff3366; }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: rgba(14, 16, 23, 0.96);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2cqw, 20px);
+    padding: 0 6%;
+    text-align: center;
+  }
+  .cover h1 { color: #fff; font-size: clamp(20px, 5cqw, 52px); margin: 0; font-weight: 900; }
+  .cover p  { color: var(--muted); font-size: clamp(12px, 2cqw, 20px); margin: 0; }
+  .btn-play {
+    padding: clamp(10px, 1.8cqw, 18px) clamp(26px, 5cqw, 52px);
+    font-size: clamp(14px, 2.4cqw, 22px);
+    font-weight: 900;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, var(--den-color), var(--num-color));
+    color: #0e1017;
+    cursor: pointer;
+    box-shadow: 0 12px 35px rgba(0,240,255,0.4);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .btn-play:hover { transform: scale(1.08) translateY(-3px); box-shadow: 0 18px 45px rgba(255,170,0,0.6); }
+  .gone { display: none !important; }
+
+  /* ---------- SVG helpers ---------- */
+  .anim {
+    transform-box: fill-box;              /* scale/rotate around the element's own centre */
+    transform-origin: center;
+    transition: transform calc(0.8s * var(--tm)) cubic-bezier(0.25, 1, 0.5, 1),
+                opacity   calc(0.6s * var(--tm)) ease,
+                fill      calc(0.5s * var(--tm)) ease,
+                stroke    calc(0.5s * var(--tm)) ease;
+  }
+
+  .den-highlight { fill: var(--den-bg) !important; stroke: var(--den-color) !important; stroke-width: 4 !important; filter: drop-shadow(0 0 10px rgba(0,240,255,0.6)); }
+  .num-highlight { fill: var(--num-bg) !important; stroke: var(--num-color) !important; stroke-width: 4 !important; filter: drop-shadow(0 0 12px rgba(255,170,0,0.8)); }
+
+  .frac-bar { stroke: #fff; stroke-linecap: round; }
+
+  .pizza-crust  { fill: #c87a2a; stroke: #804a10; stroke-width: 3; }
+  .pizza-cheese { fill: #f3b128; stroke: #c88910; stroke-width: 2; }
+  .pizza-pep    { fill: #e63946; stroke: #b01e2a; stroke-width: 2; }
+  .ghost-slot   { fill: none; stroke: rgba(255,255,255,0.3); stroke-width: 3; stroke-dasharray: 6 5; }
+  .pizza-sec-outline { fill: none; stroke: var(--gold); stroke-width: 5; stroke-dasharray: 10 7; }
+  .pizza-sec-outline.outline-num { stroke: var(--num-color); }
+
+  .lbl   { font-weight: 900; text-anchor: middle; }
+  .t-num { fill: var(--num-color); }
+  .t-den { fill: var(--den-color); }
+  .t-gold { fill: var(--gold); }
+  .t-white { fill: #ffffff; }
+
+  .glow-pulse { animation: glowPulse calc(0.9s * var(--tm)) ease-in-out 3; }
+  @keyframes glowPulse {
+    0%, 100% { filter: drop-shadow(0 0 0 rgba(255,215,0,0)); }
+    50%      { filter: drop-shadow(0 0 18px rgba(255,215,0,0.95)); }
+  }
+
+  /* denominators flashing red + warning sign */
+  .lbl.den-alert { fill: #ff3366; filter: drop-shadow(0 0 14px rgba(255,51,102,0.95)); animation: alertBlink calc(0.45s * var(--tm)) ease-in-out 8; }
+  @keyframes alertBlink { 0%, 100% { fill: #ff3366; } 50% { fill: #ffffff; } }
+  .warn-shake { transform-box: fill-box; transform-origin: 50% 100%; animation: warnShake calc(0.5s * var(--tm)) ease-in-out 8; }
+  @keyframes warnShake { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+  .warn-glow { filter: drop-shadow(0 0 18px rgba(255,51,102,0.8)); }
+
+  /* piza dengan banyak keping nipis */
+  .fine .pizza-crust, .fine .pizza-cheese { stroke-width: 1; }
+  .fine .den-highlight, .fine .num-highlight { stroke-width: 1.5 !important; filter: none !important; }
+
+  /* ---------- Player controls ---------- */
+  .controls {
+    background: var(--stage-bg);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 8px 14px 8px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    transition: opacity 0.3s ease;
+  }
+  .controls.idle { opacity: 0.45; pointer-events: none; }
+
+  .timeline { position: relative; height: 22px; cursor: pointer; touch-action: none; }
+  .tl-track { position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; border-radius: 6px; background: rgba(255,255,255,0.12); }
+  .tl-fill  { height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--den-color), var(--num-color)); }
+  .tl-mark  { position: absolute; top: -2px; width: 2px; height: 10px; margin-left: -1px; border-radius: 1px; background: rgba(255,255,255,0.5); pointer-events: none; }
+  .tl-thumb { position: absolute; top: 50%; left: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px rgba(0,240,255,0.8); transition: transform 0.12s ease; pointer-events: none; }
+  .timeline:hover .tl-thumb { transform: scale(1.25); }
+
+  .ctrl-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .cbtn {
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border: none; border-radius: 50%;
+    background: transparent; color: #fff;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .cbtn:hover { background: rgba(255,255,255,0.12); }
+  .cbtn:active { transform: scale(0.92); }
+  .cbtn svg { width: 24px; height: 24px; fill: currentColor; }
+  .cbtn.primary {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--den-color), var(--num-color));
+    color: #0e1017;
+    box-shadow: 0 6px 18px rgba(0,240,255,0.35);
+  }
+  .cbtn.primary:hover { filter: brightness(1.1); }
+  .cbtn.primary svg { width: 28px; height: 28px; }
+  .time { margin-left: 8px; color: var(--muted); font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .spacer { flex: 1; }
+
+  .speed { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+  .speed select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 8px 28px 8px 12px;
+    color: #fff;
+    background: #282c42 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238e95b2'/%3E%3C/svg%3E") no-repeat right 10px center;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .speed select option { background: #161925; color: #fff; }
+  .mute-off { display: none; }
+  .muted .mute-on { display: none; }
+  .muted .mute-off { display: inline; }
+
+  @media (max-width: 520px) {
+    .speed span { display: none; }
+    .time { margin-left: 4px; font-size: 0.8rem; }
+    .cbtn { width: 36px; height: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="player">
+  <div class="screen" id="screen">
+    <svg id="stage" viewBox="0 0 960 540"></svg>
+
+    <div class="callout-layer" id="calloutLayer"></div>
+
+    <div class="center-kinetic" id="titleBox">
+      <div class="title-kt" id="mainTitle"></div>
+      <div class="sub-kt" id="subTitle"></div>
+    </div>
+
+    <div class="flash-screen" id="flash"></div>
+
+    <div class="qcard" id="qcard">
+      <h3>⚡ SOALAN KEJUTAN!</h3>
+      <p>Tukar <span class="highlight-frac">3/5</span> kepada peratus.<br>Pilih jawapan yang betul.</p>
+      <div class="opts" id="opts">
+        <button data-v="3%">3%</button>
+        <button data-v="60%">60%</button>
+        <button data-v="15%">15%</button>
+      </div>
+    </div>
+
+    <div class="cover" id="cover">
+      <h1>Peratus (%)</h1>
+      <p>Memahami peratus: daripada pecahan kepada peratus, dan kuiz</p>
+      <button class="btn-play" id="startBtn">MULAKAN PELAJARAN</button>
+    </div>
+  </div>
+
+  <div class="controls idle" id="controls">
+    <div class="timeline" id="timeline" aria-label="Garis masa">
+      <div class="tl-track">
+        <div class="tl-fill" id="tlFill"></div>
+        <div id="tlMarks"></div>
+      </div>
+      <div class="tl-thumb" id="tlThumb"></div>
+    </div>
+    <div class="ctrl-row">
+      <button class="cbtn" id="btnRestart" title="Mula semula" aria-label="Mula semula">
+        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+      <button class="cbtn" id="btnBack" title="Undur 10 saat (←)" aria-label="Undur 10 saat">
+        <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><text x="12" y="16.4" text-anchor="middle" font-size="7.4" font-weight="800" font-family="system-ui, sans-serif">10</text></svg>
+      </button>
+      <button class="cbtn primary" id="btnPlay" title="Main / Jeda (Space)" aria-label="Main atau jeda"></button>
+      <button class="cbtn" id="btnFwd" title="Maju 10 saat (→)" aria-label="Maju 10 saat">
+        <svg viewBox="0 0 24 24"><g transform="translate(24 0) scale(-1 1)"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></g><text x="12" y="16.4" text-anchor="middle" font-size="7.4" font-weight="800" font-family="system-ui, sans-serif">10</text></svg>
+      </button>
+      <span class="time" id="timeLabel">0:00 / 0:00</span>
+      <span class="spacer"></span>
+      <label class="speed"><span>Kelajuan</span>
+        <select id="speedSel" aria-label="Kelajuan main balik">
+          <option value="0.5">0.5×</option>
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+      <button class="cbtn" id="btnMute" title="Bisukan bunyi (M)" aria-label="Bisukan bunyi">
+        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/>
+          <g class="mute-on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></g>
+          <g class="mute-off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 9l5 6M21 9l-5 6"/></g>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+
+const screenEl = $('screen');
+const svg = $('stage');
+const calloutLayer = $('calloutLayer');
+const titleBox = $('titleBox');
+const mainTitle = $('mainTitle');
+const subTitle = $('subTitle');
+const flashEl = $('flash');
+const qcard = $('qcard');
+const cover = $('cover');
+const controls = $('controls');
+
+const TOP = 13, BOT = 87;   // vertical % for callouts: always clear of the drawing area
+
+/* =====================================================================
+   LESSON CLOCK
+   Everything is scheduled on a virtual clock, so the lesson can be paused,
+   sped up/slowed down, and re-built at any time (seek = replay the script
+   instantly up to the target time with animations and sound switched off).
+   ===================================================================== */
+let gen = 0;               // run id; stale runs simply never wake up
+let T = 0;                 // lesson time shown to the viewer (ms)
+let chainT = 0;            // lesson time reached by the running script (ms)
+let timers = [];           // pending virtual timers {due, fn}
+let started = false, playing = false, gated = false, ended = false;
+let speed = 1;
+let fast = false, fastTarget = 0;   // fast = silently rebuilding the lesson up to fastTarget
+let measuring = false;     // dry-run used once to learn the lesson length
+let muted = false;
+let baseTotal = 0;
+let marks = [];
+let answers = [];                   // viewer's quiz answers (kept so seeking can replay them)
+const script = ['3%', '15%', '60%'];  // used by the silent dry-run so every branch is measured
+const branchDur = {};
+let pendingAnswer = null;
+
+function addTimer(t) {
+  let i = timers.length;
+  while (i > 0 && timers[i - 1].due > t.due) i--;
+  timers.splice(i, 0, t);
+}
+
+function leaveFast(atT) {
+  if (!fast) return;
+  void document.body.offsetHeight;          // commit styles while transitions are still off
+  fast = false;
+  T = atT;
+  screenEl.classList.remove('noanim');
+  void document.body.offsetHeight;
+}
+
+function sleepUntil(due) {
+  return new Promise(resolve => {
+    if (fast) {
+      if (due <= fastTarget) { resolve(); return; }
+      leaveFast(fastTarget);
+    }
+    addTimer({ due, fn: resolve });
+  });
+}
+
+async function wait(ms) {
+  const g0 = gen;
+  const due = chainT + ms;
+  await sleepUntil(due);
+  if (g0 !== gen) await new Promise(() => {});   // stale run: never continue
+  chainT = due;
+}
+
+function after(ms, fn) {
+  const due = chainT + ms;
+  if (fast && due <= fastTarget) { fn(); return; }
+  addTimer({ due, fn });
+}
+
+function advanceTo(target) {
+  while (timers.length && timers[0].due <= target) timers.shift().fn();
+  T = target;
+}
+
+/* =====================================================================
+   AUDIO (Web Audio synth, silent while seeking or muted)
+   ===================================================================== */
+let audioCtx = null;
+function initAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) { audioCtx = null; }
+}
+const silent = () => !audioCtx || fast || muted;
+
+function playPop(freq = 440, type = 'sine', duration = 0.08, delay = 0) {
+  if (silent()) return;
+  const t0 = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  osc.frequency.exponentialRampToValueAtTime(freq * 1.4, t0 + duration);
+  gain.gain.setValueAtTime(0.18, t0);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t0);
+  osc.stop(t0 + duration);
+}
+
+function playSwoosh() {
+  if (silent()) return;
+  const bufSize = audioCtx.sampleRate * 0.18;
+  const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  const n = audioCtx.currentTime;
+  filter.frequency.setValueAtTime(300, n);
+  filter.frequency.exponentialRampToValueAtTime(1400, n + 0.09);
+  filter.frequency.exponentialRampToValueAtTime(150, n + 0.18);
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.22, n);
+  gain.gain.exponentialRampToValueAtTime(0.01, n + 0.18);
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  noise.start();
+}
+
+function playCorrectSFX() {
+  [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playPop(f, 'triangle', 0.18, i * 0.08));
+}
+
+function playAlarm() {
+  if (silent()) return;
+  [0, 0.28].forEach(d => {
+    const t0 = audioCtx.currentTime + d;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(440, t0);
+    osc.frequency.setValueAtTime(330, t0 + 0.12);
+    gain.gain.setValueAtTime(0.12, t0);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.25);
+  });
+}
+
+/* =====================================================================
+   CALLOUTS, TITLES, SVG HELPERS
+   ===================================================================== */
+// Keeps a pill fully inside the stage, whatever its text length or the stage size
+function placePill(pill) {
+  const W = calloutLayer.clientWidth, H = calloutLayer.clientHeight;
+  const w = pill.offsetWidth, h = pill.offsetHeight;
+  const m = Math.max(6, W * 0.012);
+  let x = parseFloat(pill.dataset.x) / 100 * W;
+  let y = parseFloat(pill.dataset.y) / 100 * H;
+  x = Math.min(Math.max(x, w / 2 + m), Math.max(w / 2 + m, W - w / 2 - m));
+  y = Math.min(Math.max(y, h / 2 + m), Math.max(h / 2 + m, H - h / 2 - m));
+  pill.style.left = x + 'px';
+  pill.style.top = y + 'px';
+}
+
+function addCallout(id, text, x, y, type = 'den') {
+  let pill = document.getElementById(id);
+  if (!pill) {
+    pill = document.createElement('div');
+    pill.id = id;
+    calloutLayer.appendChild(pill);
+  }
+  pill.className = `callout-pill ${type}`;
+  pill.innerHTML = text;
+  pill.dataset.x = x;
+  pill.dataset.y = y;
+  placePill(pill);
+  void pill.offsetWidth;
+  pill.classList.add('show');
+  playPop(type === 'den' ? 380 : type === 'num' ? 580 : 300, 'triangle', 0.1);
+  return pill;
+}
+
+function hideCallout(id) {
+  const pill = document.getElementById(id);
+  if (!pill) return;
+  pill.classList.remove('show');
+  after(400, () => { if (!pill.classList.contains('show')) pill.remove(); });
+}
+
+function hideAllCallouts() {
+  [...calloutLayer.children].forEach(p => hideCallout(p.id));
+}
+
+function showTitle(main, sub = '', opts = {}) {
+  titleBox.classList.toggle('top', !!opts.top);
+  titleBox.classList.toggle('compact', !!opts.compact);
+  mainTitle.textContent = main;
+  subTitle.textContent = sub;
+  mainTitle.classList.add('show');
+  subTitle.classList.toggle('show', !!sub);
+  playPop(523.25, 'triangle', 0.2);
+}
+
+function hideTitle() {
+  mainTitle.classList.remove('show');
+  subTitle.classList.remove('show');
+}
+
+// hide the title and give it time to fade before drawing underneath
+async function endTitle() {
+  hideTitle();
+  await wait(450);
+}
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function polar(cx, cy, r, deg) {
+  const a = (deg - 90) * Math.PI / 180;
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+}
+
+function sectorPath(cx, cy, r, a0, a1) {
+  const [x0, y0] = polar(cx, cy, r, a0);
+  const [x1, y1] = polar(cx, cy, r, a1);
+  const large = (a1 - a0) > 180 ? 1 : 0;
+  return `M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1} Z`;
+}
+
+let curSceneG = null;
+async function newScene() {
+  hideAllCallouts();
+  const old = curSceneG;
+  curSceneG = el('g', { class: 'anim' }, svg);
+  if (old) {
+    old.style.opacity = '0';
+    old.style.transform = 'scale(0.95)';
+    after(600, () => old.remove());
+    await wait(550);          // let the old scene finish fading before anything new appears
+  }
+  return curSceneG;
+}
+
+function triggerFlash(color) {
+  if (fast) return;          // no flash replay while silently rebuilding after a seek
+  flashEl.className = 'flash-screen ' + color;
+  void flashEl.offsetWidth;
+  flashEl.classList.add('go');
+  if (color === 'red') playAlarm(); else playCorrectSFX();
+}
+
+function mark(name) {
+  if (measuring) marks.push({ name, t: chainT });
+}
+
+// Text built from coloured segments, e.g. [['5','t-num'],['/','t-white'],['8','t-den']]
+function lbl(parent, x, y, segs, size = 46) {
+  const g = el('g', { class: 'anim', style: 'opacity:0' }, parent);
+  const t = el('text', { x, y, 'font-size': size, class: 'lbl' }, g);
+  segs.forEach(([s, c]) => { el('tspan', { class: c }, t).textContent = s; });
+  void document.body.offsetHeight;
+  g.style.opacity = '1';
+  return g;
+}
+
+function fadeOut(g) {
+  g.style.opacity = '0';
+  after(700, () => g.remove());
+}
+
+function fadeIn(e) {
+  void document.body.offsetHeight;
+  e.style.opacity = '1';
+}
+
+/* ---------- Equation panel (stacked fractions on the right) ---------- */
+function eqFrac(parent, cx, cy, n, d, S = 34) {
+  const bw = Math.max(String(n).length, String(d).length) * S * 0.34 + 8;
+  const g = el('g', { class: 'anim' }, parent);
+  el('text', { x: cx, y: cy - S * 0.28, 'font-size': S, class: 'lbl t-num' }, g).textContent = n;
+  el('line', { x1: cx - bw, y1: cy, x2: cx + bw, y2: cy, class: 'frac-bar', style: 'stroke-width:4' }, g);
+  el('text', { x: cx, y: cy + S * 0.95, 'font-size': S, class: 'lbl t-den' }, g).textContent = d;
+  return g;
+}
+function eqSym(parent, x, cy, s) {
+  el('text', { x, y: cy + 14, 'font-size': 40, class: 'lbl t-white' }, parent).textContent = s;
+}
+function eqWhole(parent, x, cy, s) {
+  el('text', { x, y: cy + 17, 'font-size': 48, class: 'lbl t-gold' }, parent).textContent = s;
+}
+function eqLine(parent) {
+  return el('g', { class: 'anim', style: 'opacity:0; transform: translateX(24px);' }, parent);
+}
+function revealLine(lg) {
+  void document.body.offsetHeight;
+  lg.style.opacity = '1';
+  lg.style.transform = 'translateX(0px)';
+  playPop(660, 'triangle', 0.14);
+}
+
+/* ---------- Pizza pieces: 8 slots per pizza, empty slots show a dashed ghost ---------- */
+const PR = 100, PRi = 88;
+
+function buildSet(parent, cx, cy) { return buildSetN(parent, cx, cy, 8, 0); }
+
+function setHi(s, kind) {
+  s.cheese.classList.remove('den-highlight', 'num-highlight');
+  if (kind) s.cheese.classList.add(kind + '-highlight');
+}
+
+function hideSlice(s) {
+  s.slG.style.opacity = '0';
+  s.slG.style.transform = 'scale(0.5)';
+}
+
+function addBadge(parent, set, i, label) {
+  const sl = set.slices[i];
+  const [x, y] = polar(set.cx, set.cy, PR * 0.8, (sl.a0 + sl.a1) / 2);
+  const b = el('g', { class: 'anim', style: 'opacity:0; transform: scale(0.4);' }, parent);
+  el('circle', { cx: x, cy: y, r: 12, fill: '#ffaa00', stroke: '#0e1017', 'stroke-width': 2 }, b);
+  el('text', { x, y: y + 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 900, fill: '#0e1017' }, b).textContent = label;
+  void document.body.offsetHeight;
+  b.style.opacity = '1';
+  b.style.transform = 'scale(1)';
+  return b;
+}
+
+/* =====================================================================
+   SCENES
+   ===================================================================== */
+
+// n slices starting at angle `off`; empty slots show a dashed ghost
+function buildSetN(parent, cx, cy, n, off = 0) {
+  const step = 360 / n, ghosts = [], slices = [];
+  for (let i = 0; i < n; i++) {
+    ghosts.push(el('path', { d: sectorPath(cx, cy, PR, off + i * step, off + (i + 1) * step), class: 'ghost-slot anim' }, parent));
+  }
+  for (let i = 0; i < n; i++) {
+    const a0 = off + i * step, a1 = a0 + step;
+    const slG = el('g', { class: 'anim' }, parent);
+    el('path', { d: sectorPath(cx, cy, PR, a0, a1), class: 'pizza-crust' }, slG);
+    const cheese = el('path', { d: sectorPath(cx, cy, PRi, a0, a1), class: 'pizza-cheese anim' }, slG);
+    const [px, py] = polar(cx, cy, PR * 0.5, a0 + step / 2);
+    el('circle', { cx: px, cy: py, r: n === 4 ? 11 : 9, class: 'pizza-pep' }, slG);
+    slices.push({ slG, cheese, a0, a1 });
+  }
+  return { cx, cy, n, off, ghosts, slices };
+}
+
+function warnSign(parent, cx, cy) {
+  const pop = el('g', { class: 'anim warn-glow', style: 'opacity:0; transform: scale(0.3);' }, parent);
+  const sh = el('g', { class: 'warn-shake' }, pop);
+  el('polygon', { points: `${cx},${cy - 68} ${cx + 78},${cy + 62} ${cx - 78},${cy + 62}`, fill: '#ffd700', stroke: '#ff3366', 'stroke-width': 9, 'stroke-linejoin': 'round' }, sh);
+  el('rect', { x: cx - 7, y: cy - 30, width: 14, height: 56, rx: 7, fill: '#0e1017' }, sh);
+  el('circle', { cx, cy: cy + 44, r: 9, fill: '#0e1017' }, sh);
+  void document.body.offsetHeight;
+  pop.style.opacity = '1';
+  pop.style.transform = 'scale(1)';
+  return pop;
+}
+
+
+/* =====================================================================
+   PENOLAKAN PECAHAN: 3/5 − 1/8 (darab silang) + kuiz 2/3 − 1/4
+   ===================================================================== */
+
+// piza dengan banyak keping (tanpa pepperoni supaya tidak sesak)
+function buildFine(parent, cx, cy, n, off = 0) {
+  const fg = el('g', { class: 'fine' }, parent);
+  const step = 360 / n, slices = [];
+  const ghost = el('circle', { cx, cy, r: PR, class: 'ghost-slot anim' }, fg);
+  for (let i = 0; i < n; i++) {
+    const a0 = off + i * step, a1 = a0 + step;
+    const slG = el('g', { class: 'anim' }, fg);
+    el('path', { d: sectorPath(cx, cy, PR, a0, a1), class: 'pizza-crust' }, slG);
+    const cheese = el('path', { d: sectorPath(cx, cy, PRi, a0, a1), class: 'pizza-cheese anim' }, slG);
+    slices.push({ slG, cheese, a0, a1 });
+  }
+  return { cx, cy, n, off, fg, ghosts: [ghost], slices };
+}
+
+// garisan potong (jejari) setiap 360/n darjah
+function cutLines(parent, cx, cy, n, off = 0) {
+  const g2 = el('g', { class: 'anim', style: 'opacity:0' }, parent);
+  for (let i = 0; i < n; i++) {
+    const [x, y] = polar(cx, cy, PR, off + i * (360 / n));
+    el('line', { x1: cx, y1: cy, x2: x, y2: y, stroke: '#ffffff', 'stroke-width': 1.5, opacity: 0.9 }, g2);
+  }
+  fadeIn(g2);
+  return g2;
+}
+
+// keping hilang (kecil + pudar), boleh membawa translate yang sedia ada
+function vanish(s, tx = 0) {
+  s.slG.style.opacity = '0';
+  s.slG.style.transform = `translate(${tx}px, 0px) scale(0.5)`;
+}
+
+function crossArrow(parent, x1, y1, x2, y2, color) {
+  const ga = el('g', { class: 'anim', style: 'opacity:0' }, parent);
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  const bx = x2 - 18 * Math.cos(ang), by = y2 - 18 * Math.sin(ang);
+  el('line', { x1, y1, x2: bx, y2: by, stroke: color, 'stroke-width': 6, 'stroke-linecap': 'round' }, ga);
+  const px = -Math.sin(ang) * 11, py = Math.cos(ang) * 11;
+  el('polygon', { points: `${x2},${y2} ${bx + px},${by + py} ${bx - px},${by - py}`, fill: color }, ga);
+  fadeIn(ga);
+  return ga;
+}
+
+// pecahan bertingkat (pengangka / garis / penyebut) dalam kumpulan sendiri
+function bfSm(parent, cx, bar, n, d, S = 60) {
+  const bw = Math.max(String(n).length, String(d).length) * S * 0.34 + 8;
+  const g = el('g', { class: 'anim' }, parent);
+  const tn = el('text', { x: cx, y: bar - S * 0.28, 'font-size': S, class: 'lbl t-num anim' }, g);
+  tn.textContent = n;
+  const bl = el('line', { x1: cx - bw, y1: bar, x2: cx + bw, y2: bar, class: 'frac-bar anim', style: 'stroke-width:5' }, g);
+  const td = el('text', { x: cx, y: bar + S * 0.95, 'font-size': S, class: 'lbl t-den anim' }, g);
+  td.textContent = d;
+  return { g, tn, bl, td };
+}
+
+function symSm(parent, x, bar, s, S = 60) {
+  const t = el('text', { x, y: bar + S * 0.33, 'font-size': S, class: 'lbl t-white anim' }, parent);
+  t.textContent = s;
+  return t;
+}
+
+/* =====================================================================
+   PERATUS: lengkap = 100%, per + cent, pecahan → peratus, kuiz 3/5
+   ===================================================================== */
+
+// pecahan besar (garis pecahan mengikut bilangan digit)
+function bigFrac(parent, cx, n, d, EY = 220, S = 72) {
+  const len = Math.max(String(n).length, String(d).length);
+  const bw = Math.max(S * 0.5, S * 0.3 * len + 8);
+  const tn = el('text', { x: cx, y: EY - S * 0.28, 'font-size': S, class: 'lbl t-num anim' }, parent);
+  tn.textContent = n;
+  const bar = el('line', { x1: cx - bw, y1: EY, x2: cx + bw, y2: EY, class: 'frac-bar anim', style: 'stroke-width:5' }, parent);
+  const td = el('text', { x: cx, y: EY + S * 0.95, 'font-size': S, class: 'lbl t-den anim' }, parent);
+  td.textContent = d;
+  return { tn, bar, td };
+}
+
+function symT(parent, x, y, s, S = 72, cls = 't-white') {
+  const t = el('text', { x, y: y + S * 0.36, 'font-size': S, class: `lbl ${cls} anim` }, parent);
+  t.textContent = s;
+  return t;
+}
+
+function hidden(...els) { els.forEach(e => { e.style.opacity = '0'; }); }
+function shown(...els) { els.forEach(fadeIn); }
+
+/* ---------- ADEGAN 0: PENGENALAN ---------- */
+async function sceneIntro() {
+  await newScene();
+  mark('Pengenalan');
+  showTitle('PERATUS (%)', 'Memahami peratusan');
+  await wait(2800);
+  showTitle('DARIPADA PECAHAN KEPADA PERATUS', 'Piza, nombor dan satu helah mudah');
+  await wait(3200);
+  await endTitle();
+}
+
+/* ---------- ADEGAN 1: LENGKAP = 1 = 100% ---------- */
+async function sceneLengkap() {
+  const g = await newScene();
+  mark('Lengkap = 100%');
+  showTitle('SATU YANG LENGKAP', 'Dalam pecahan, nombor atas = nombor bawah', { compact: true });
+  await wait(2800);
+  await endTitle();
+
+  const w1 = el('g', { class: 'anim' }, g);
+  const P4 = buildSetN(w1, 300, 250, 4, 0);
+  P4.slices.forEach(s => setHi(s, 'num'));
+  const t1 = lbl(g, 660, 278, [['4', 't-num'], ['/', 't-white'], ['4', 't-den'], [' = 1', 't-gold']], 76);
+  addCallout('l-1', 'Semua 4 keping diambil = 1 piza LENGKAP', 50, BOT, 'num');
+  await wait(3400);
+
+  w1.style.opacity = '0';
+  fadeOut(t1);
+  hideCallout('l-1');
+  await wait(700);
+  const w2 = el('g', { class: 'anim' }, g);
+  const P6 = buildSetN(w2, 300, 250, 6, 0);
+  P6.slices.forEach(s => setHi(s, 'num'));
+  const t2 = lbl(g, 660, 278, [['6', 't-num'], ['/', 't-white'], ['6', 't-den'], [' = 1', 't-gold']], 76);
+  addCallout('l-2', 'Begitu juga 6/6 = 1 piza LENGKAP', 50, BOT, 'num');
+  await wait(3400);
+
+  hideCallout('l-2');
+  fadeOut(t2);
+  await wait(700);
+  const t3 = lbl(g, 660, 278, [['1', 't-gold'], [' = ', 't-white'], ['100%', 't-gold']], 90);
+  P6.slices.forEach(s => s.slG.classList.add('glow-pulse'));
+  playPop(780, 'triangle', 0.16);
+  addCallout('l-3', 'Dalam peratus, yang LENGKAP sentiasa 100%', 50, BOT, 'gold');
+  await wait(4200);
+}
+
+/* ---------- ADEGAN 2: PER + CENT ---------- */
+async function scenePerCent() {
+  const g = await newScene();
+  mark('Per + Cent');
+  showTitle('APA ITU PERATUS?', 'Lihat maksud perkataannya', { compact: true });
+  await wait(2600);
+  await endTitle();
+
+  const word = lbl(g, 480, 190, [['PERATUS', 't-white']], 96);
+  await wait(2200);
+  fadeOut(word);
+  await wait(600);
+  lbl(g, 240, 200, [['PER', 't-num']], 110);
+  lbl(g, 455, 200, [['+', 't-white']], 100);
+  lbl(g, 690, 200, [['CENT', 't-den']], 110);
+  playPop(660, 'triangle', 0.14);
+  addCallout('c-1', 'PER = bagi setiap', 29, 58, 'num');
+  await wait(2800);
+  addCallout('c-2', 'CENT = seratus (100)', 71, 58, 'den');
+  await wait(3000);
+  addCallout('c-3', 'PERATUS = PER SERATUS (bagi setiap 100)', 50, BOT, 'gold');
+  await wait(3800);
+}
+
+/* ---------- ADEGAN 3: 50% = 50/100 ---------- */
+async function sceneSeratus() {
+  const g = await newScene();
+  mark('50 per seratus');
+  const X0 = 110, Y0 = 130, C = 26;
+  const base = el('g', { class: 'anim', style: 'opacity:0' }, g);
+  const fills = [];
+  for (let i = 0; i < 100; i++) {
+    const cx = X0 + (i % 10) * C, cy = Y0 + Math.floor(i / 10) * C;
+    el('rect', { x: cx + 1, y: cy + 1, width: C - 2, height: C - 2, rx: 3, fill: '#1c2132', stroke: '#2f3650', 'stroke-width': 1 }, base);
+    if (i < 50) {
+      const f = el('rect', { x: cx + 1, y: cy + 1, width: C - 2, height: C - 2, rx: 3, fill: '#ffaa00', class: 'anim', style: 'opacity:0' }, g);
+      f.style.transitionDelay = `calc(${(i * 0.03).toFixed(2)}s * var(--tm))`;
+      fills.push(f);
+    }
+  }
+  fadeIn(base);
+  playPop(520, 'triangle', 0.14);
+  addCallout('s-1', '100 petak = 100% (LENGKAP)', 50, TOP, 'gold');
+  await wait(3000);
+
+  hideCallout('s-1');
+  addCallout('s-2', 'Warnakan 50 petak daripada 100', 50, BOT, 'num');
+  fills.forEach(f => fadeIn(f));
+  await wait(3600);
+
+  hideCallout('s-2');
+  lbl(g, 640, 215, [['50%', 't-gold']], 100);
+  playPop(660, 'triangle', 0.14);
+  addCallout('s-3', 'Peratus: 50%', 50, TOP, 'gold');
+  await wait(2600);
+
+  symT(g, 530, 345, '=', 64);
+  const fr = bigFrac(g, 640, '50', '100', 335, 68);
+  fr.tn.style.opacity = '0'; fr.bar.style.opacity = '0'; fr.td.style.opacity = '0';
+  shown(fr.tn, fr.bar, fr.td);
+  playPop(700, 'triangle', 0.14);
+  hideCallout('s-3');
+  addCallout('s-4', '50% = 50/100 = 50 PER SERATUS', 50, BOT, 'gold');
+  await wait(4600);
+}
+
+/* =====================================================================
+   PECAHAN → PERATUS (penyebut jadi 100)
+   cfg: {n, pick, k, quick, p, wrong}
+   ===================================================================== */
+async function convertAnim(P, cfg) {
+  const { n, pick, k, quick = false, p = 'c', wrong = null } = cfg;
+  const numMult = wrong == null ? k : wrong;
+  const wt = (a, b) => wait(quick ? b : a);
+  const CX = 230, CY = 250, Y = 220, S = 72;
+  let cur = null, kk = 0;
+  const say = (txt, pos, type) => {
+    if (cur) hideCallout(cur);
+    cur = `${p}-${kk++}`;
+    addCallout(cur, txt, 50, pos, type);
+  };
+
+  const base = el('g', { class: 'anim' }, P);
+  const A = buildSetN(base, CX, CY, n, 0);
+  A.slices.forEach((s, i) => { if (i < pick) setHi(s, 'num'); else hideSlice(s); });
+  const lab = lbl(P, CX, 410, [[String(pick), 't-num'], ['/', 't-white'], [String(n), 't-den']]);
+
+  const F = el('g', { class: 'anim', style: 'opacity:0' }, P);
+  const fine = buildFine(F, CX, CY, 100, 0);
+  const cnt = pick * numMult;
+  fine.slices.forEach((s, i) => { if (i < cnt) setHi(s, 'num'); else hideSlice(s); });
+
+  const f1 = bigFrac(P, 560, pick, n, Y, S);
+  const arrow = symT(P, 680, Y, '→', S);
+  const f2 = bigFrac(P, 800, String(cnt), '100', Y, S);
+  hidden(f2.tn, f2.bar, f2.td, arrow);
+  const mDen = el('text', { x: 680, y: Y + 86, 'font-size': 30, class: 'lbl t-den anim', style: 'opacity:0' }, P);
+  mDen.textContent = `× ${k}`;
+  const mNum = el('text', { x: 680, y: Y - 48, 'font-size': 30, class: 'lbl t-num anim', style: 'opacity:0' }, P);
+  mNum.textContent = `× ${numMult}`;
+
+  say(`Soalan: ${pick} daripada ${n} keping = ${pick}/${n}`, TOP, 'num');
+  await wt(2800, 2200);
+
+  say('Matlamat: jadikan penyebut 100', BOT, 'den');
+  f1.td.classList.add('glow-pulse');
+  await wt(2800, 2200);
+
+  // penyebut → 100
+  fadeIn(arrow);
+  fadeIn(mDen);
+  fadeIn(f2.bar);
+  fadeIn(f2.td);
+  playPop(620, 'triangle', 0.14);
+  say(`Darab penyebut: ${n} × ${k} = 100`, BOT, 'den');
+  playSwoosh();
+  cutLines(base, CX, CY, 100, 0);
+  await wt(3400, 2800);
+  base.style.opacity = '0';
+  F.style.opacity = '1';
+  playPop(560, 'triangle', 0.14);
+  await wt(1800, 1400);
+
+  // pengangka ikut
+  if (wrong == null) say(`Pengangka MESTI ikut sama: ${pick} × ${k} = ${pick * k}`, BOT, 'num');
+  else if (wrong === 1) say('Anda biarkan pengangka: 3 × 1 = 3', BOT, 'num');
+  else say(`Anda darab pengangka dengan ${wrong}: ${pick} × ${wrong} = ${pick * wrong}`, BOT, 'num');
+  fadeIn(mNum);
+  await wt(3000, 2400);
+  fadeIn(f2.tn);
+  playPop(660, 'triangle', 0.14);
+  await wt(1600, 1200);
+
+  // keputusan
+  fadeOut(lab);
+  const ring = el('path', { d: sectorPath(CX, CY, PR + 8, 0, 360 * pick / n), class: 'pizza-sec-outline anim', style: 'opacity:0' }, P);
+  fadeIn(ring);
+  if (wrong == null) {
+    lbl(P, 680, 385, [['= ', 't-white'], [`${cnt}%`, 't-gold']], 64);
+    lbl(P, CX, 410, [[`${cnt}%`, 't-gold']]);
+    triggerFlash('green');
+    F.classList.add('glow-pulse');
+    say(`${cnt}/100 = ${cnt} per seratus = ${cnt}%!`, BOT, 'gold');
+    await wt(4400, 3200);
+  } else {
+    const bad = el('text', { x: 680, y: 385 + 64 * 0.36, 'font-size': 64, class: 'lbl t-red anim' }, P);
+    bad.textContent = `= ${cnt}%`;
+    f2.tn.setAttribute('class', 'lbl t-red anim');
+    mNum.setAttribute('class', 'lbl t-red anim');
+    triggerFlash('red');
+    say(`❌ SALAH! ${pick} × ${wrong} tetapi ${n} × ${k} — nombor TIDAK sama`, TOP, 'bad');
+    addCallout(`${p}-bad2`, 'Pengangka & penyebut MESTI didarab dengan nombor SAMA', 50, BOT, 'bad');
+    await wait(4600);
+    hideCallout(`${p}-bad2`);
+    say(`Sebenarnya ${pick}/${n} = 60 keping daripada 100 (garisan emas)`, BOT, 'gold');
+    await wait(3600);
+    hideCallout(cur);
+    addCallout(`${p}-fix`, `Betul: ${pick} × ${k} = ${pick * k} dan ${n} × ${k} = 100`, 50, BOT, 'gold');
+    await wait(3400);
+  }
+  if (cur) hideCallout(cur);
+}
+
+/* ---------- ADEGAN 4: CONTOH MUDAH ---------- */
+async function sceneMudah1() {
+  const g = await newScene();
+  mark('Contoh mudah');
+  showTitle('CONTOH MUDAH', '5 daripada 10 keping', { compact: true });
+  await wait(2400);
+  await endTitle();
+  await convertAnim(g, { n: 10, pick: 5, k: 10, p: 'e1' });
+}
+
+async function sceneMudah2() {
+  const g = await newScene();
+  mark('Contoh lagi');
+  showTitle('CONTOH LAGI', '2 daripada 5 keping', { compact: true });
+  await wait(2200);
+  await endTitle();
+  await convertAnim(g, { n: 5, pick: 2, k: 20, quick: true, p: 'e2' });
+  const g2 = await newScene();
+  showTitle('SATU LAGI', '3 daripada 4 keping', { compact: true });
+  await wait(2200);
+  await endTitle();
+  await convertAnim(g2, { n: 4, pick: 3, k: 25, quick: true, p: 'e3' });
+}
+
+/* ---------- ADEGAN 5: LEBIH SUSAH — 5/8 ---------- */
+async function sceneSusah() {
+  const g = await newScene();
+  mark('Contoh susah');
+  showTitle('LEBIH SUSAH', '5 daripada 8 keping', { compact: true });
+  await wait(2400);
+  await endTitle();
+
+  const CX = 230, CY = 250;
+  const A = buildSetN(g, CX, CY, 8, 0);
+  A.slices.forEach((s, i) => { if (i < 5) setHi(s, 'num'); else hideSlice(s); });
+  const lab = lbl(g, CX, 410, [['5', 't-num'], ['/', 't-white'], ['8', 't-den']]);
+  const S = 52;
+  const f1 = bigFrac(g, 540, '5', '8', 165, S);
+  addCallout('h-1', 'Soalan: 5 daripada 8 keping = 5/8', 50, TOP, 'num');
+  await wait(3000);
+
+  hideCallout('h-1');
+  addCallout('h-2', 'Cuba: 8 × ? = 100 → ? = 12.5 (bukan nombor bulat!)', 50, BOT, 'bad');
+  f1.td.classList.add('glow-pulse');
+  await wait(3800);
+
+  hideCallout('h-2');
+  addCallout('h-3', 'Cara lain: darab dengan 100/1 (sama seperti × 100)', 50, BOT, 'gold');
+  const x1 = symT(g, 625, 165, '×', S);
+  const f3 = bigFrac(g, 715, '100', '1', 165, S);
+  hidden(x1, f3.tn, f3.bar, f3.td);
+  shown(x1, f3.tn, f3.bar, f3.td);
+  playPop(620, 'triangle', 0.14);
+  await wait(3800);
+
+  hideCallout('h-3');
+  addCallout('h-4', 'Darab 100 pada pengangka: 5 × 100 = 500', 50, BOT, 'num');
+  f1.tn.classList.add('glow-pulse');
+  f3.tn.classList.add('glow-pulse');
+  const e1 = symT(g, 470, 285, '=', S);
+  const f4 = bigFrac(g, 570, '500', '8', 285, S);
+  hidden(e1, f4.tn, f4.bar, f4.td);
+  shown(e1, f4.bar, f4.td);
+  await wait(2400);
+  fadeIn(f4.tn);
+  playPop(660, 'triangle', 0.14);
+  await wait(1800);
+
+  hideCallout('h-4');
+  addCallout('h-5', 'Kemudian bahagi dengan penyebut 8: 500 ÷ 8 = 62.5', 50, BOT, 'den');
+  f4.td.classList.add('glow-pulse');
+  const c1 = lbl(g, 700, 410, [['500 ÷ 8 = ', 't-white'], ['62.5', 't-gold']], 56);
+  await wait(3800);
+
+  fadeOut(c1);
+  fadeOut(lab);
+  await wait(600);
+  lbl(g, 700, 410, [['62.5%', 't-gold']], 76);
+  lbl(g, CX, 410, [['62.5%', 't-gold']]);
+  const ring = el('path', { d: sectorPath(CX, CY, PR + 8, 0, 225), class: 'pizza-sec-outline anim', style: 'opacity:0' }, g);
+  fadeIn(ring);
+  A.slices.slice(0, 5).forEach(s => s.slG.classList.add('glow-pulse'));
+  triggerFlash('green');
+  hideCallout('h-5');
+  addCallout('h-6', 'Itu sahaja! 5/8 = 62.5%', 50, BOT, 'gold');
+  await wait(4800);
+}
+
+/* ---------- ADEGAN 6: RINGKASAN ---------- */
+async function sceneRingkasP() {
+  const g = await newScene();
+  mark('Ringkasan');
+  showTitle('INGAT!', 'Pecahan → peratus', { compact: true });
+  await wait(2200);
+  await endTitle();
+  const L = [
+    [[['5', 't-num'], ['/', 't-white'], ['10', 't-den'], [' = ', 't-white'], ['50%', 't-gold']], 115],
+    [[['2', 't-num'], ['/', 't-white'], ['5', 't-den'], [' = ', 't-white'], ['40%', 't-gold']], 200],
+    [[['3', 't-num'], ['/', 't-white'], ['4', 't-den'], [' = ', 't-white'], ['75%', 't-gold']], 285],
+    [[['5', 't-num'], ['/', 't-white'], ['8', 't-den'], [' = ', 't-white'], ['62.5%', 't-gold']], 370],
+  ];
+  for (const [segs, y] of L) {
+    lbl(g, 480, y, segs, 52);
+    playPop(560, 'triangle', 0.14);
+    await wait(1800);
+  }
+  addCallout('r-1', 'Samakan penyebut kepada 100 — atau darab pecahan dengan 100', 50, BOT, 'gold');
+  await wait(4600);
+}
+
+/* =====================================================================
+   KUIZ: tukar 3/5 kepada peratus  (visual piza, setiap jawapan ada animasi)
+   ===================================================================== */
+const CORRECT = '60%';
+
+function askQuestion() {
+  return new Promise(resolve => {
+    gated = true;
+    T = chainT;
+    qcard.classList.add('show');
+    playPop(587.33, 'triangle', 0.2);
+    pendingAnswer = resolve;
+  });
+}
+
+$('opts').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !pendingAnswer) return;
+  const resolve = pendingAnswer;
+  pendingAnswer = null;
+  gated = false;
+  qcard.classList.remove('show');
+  resolve(b.dataset.v);
+});
+
+// soalan: piza 3/5 di kiri, "?%" di sebelahnya (kad jawapan di kanan)
+function buildQ(parent) {
+  const q = el('g', { class: 'anim' }, parent);
+  const A = buildSetN(q, 170, 250, 5, 0);
+  A.slices.forEach((s, i) => { if (i < 3) setHi(s, 'num'); else hideSlice(s); });
+  lbl(q, 170, 410, [['3', 't-num'], ['/', 't-white'], ['5', 't-den']]);
+  lbl(q, 400, 278, [['= ?%', 't-gold']], 80);
+  return q;
+}
+
+async function branch60(g) {
+  const W = el('g', { class: 'anim', style: 'opacity:0' }, g);
+  fadeIn(W);
+  addCallout('q-pick', 'Anda pilih: 60%', 50, TOP, 'gold');
+  await wait(1800);
+  hideCallout('q-pick');
+  await convertAnim(W, { n: 5, pick: 3, k: 20, quick: true, p: 'q' });
+  hideAllCallouts();
+  showTitle('BETUL! 🎉', '3/5 = 60%', { top: true, compact: true });
+  addCallout('q-win', '✅ 3 × 20 = 60 dan 5 × 20 = 100. Tahniah!', 50, BOT, 'good');
+  await wait(5500);
+}
+
+async function branchWrong(g, wrongMult) {
+  const W = el('g', { class: 'anim', style: 'opacity:0' }, g);
+  fadeIn(W);
+  addCallout('q-pick', `Anda pilih: ${3 * wrongMult}%`, 50, TOP, 'gold');
+  await wait(1800);
+  hideCallout('q-pick');
+  await convertAnim(W, { n: 5, pick: 3, k: 20, quick: true, p: 'q', wrong: wrongMult });
+  hideAllCallouts();
+  fadeOut(W);
+  await wait(900);
+}
+
+/* ---------- Adegan kuiz ---------- */
+async function sceneQuiz() {
+  hideTitle();
+  const g = await newScene();
+  mark('Soalan');
+  showTitle('SOALAN KEJUTAN!', 'Tukar pecahan kepada peratus', { compact: true });
+  await wait(2400);
+  await endTitle();
+
+  let attempt = 0;
+  while (true) {
+    const tAttempt = chainT;
+    hideAllCallouts();
+    const QS = el('g', { class: 'anim', style: 'opacity:0' }, g);
+    buildQ(QS);
+    fadeIn(QS);
+    if (attempt > 0) addCallout('q-again', 'Cuba lagi! Darab atas & bawah dengan nombor SAMA.', 27, TOP, 'gold');
+    await wait(900);
+
+    const known = measuring ? script : answers;
+    let choice;
+    if (fast && attempt < known.length) {
+      choice = known[attempt];                 // memutar semula: guna jawapan murid yang lalu
+    } else {
+      if (fast) leaveFast(chainT);             // melompat ke hadapan berhenti di soalan
+      choice = await askQuestion();
+      answers.length = attempt;
+      answers.push(choice);
+    }
+    attempt++;
+
+    QS.style.opacity = '0';
+    after(700, () => QS.remove());
+    hideAllCallouts();
+    await wait(800);
+
+    if (choice === '3%') await branchWrong(g, 1);
+    else if (choice === '15%') await branchWrong(g, 5);
+    else { await branch60(g); break; }
+
+    if (measuring) branchDur[choice] = chainT - tAttempt;
+  }
+}
+
+/* =====================================================================
+   RUNNER
+   ===================================================================== */
+async function runLesson(myGen) {
+  await sceneIntro();
+  await sceneLengkap();
+  await scenePerCent();
+  await sceneSeratus();
+  await sceneMudah1();
+  await sceneMudah2();
+  await sceneSusah();
+  await sceneRingkasP();
+  await sceneQuiz();
+  await wait(1500);
+  if (myGen !== gen) return;
+  if (measuring) finishMeasure(); else finishRun();
+}
+
+function resetStage() {
+  svg.innerHTML = '';
+  curSceneG = null;
+  calloutLayer.innerHTML = '';
+  mainTitle.classList.remove('show');
+  subTitle.classList.remove('show');
+  mainTitle.textContent = '';
+  subTitle.textContent = '';
+  titleBox.classList.remove('top', 'compact');
+  flashEl.className = 'flash-screen';
+  qcard.classList.remove('show');
+}
+
+// (Re)build the lesson from the start and fast-forward silently to `target` ms
+function startRun(target) {
+  gen++;
+  timers.length = 0;
+  measuring = false;
+  screenEl.classList.add('noanim');
+  resetStage();
+  void document.body.offsetHeight;
+  pendingAnswer = null;
+  chainT = 0; T = 0; gated = false; ended = false;
+  if (target > 0) {
+    fast = true;
+    fastTarget = target;
+  } else {
+    fast = false;
+    screenEl.classList.remove('noanim');
+    void document.body.offsetHeight;
+  }
+  runLesson(gen);
+}
+
+function finishRun() {
+  if (fast) leaveFast(chainT);
+  T = chainT;
+  ended = true;
+}
+
+// One silent pass to learn the lesson's length and chapter times
+function measure() {
+  gen++;
+  timers.length = 0;
+  measuring = true;
+  marks = [];
+  screenEl.classList.add('noanim');
+  resetStage();
+  chainT = 0; T = 0;
+  fast = true;
+  fastTarget = Infinity;
+  runLesson(gen);
+}
+
+function finishMeasure() {
+  const extraAll = Object.keys(branchDur).reduce((t, k) => t + (k === CORRECT ? 0 : branchDur[k]), 0);
+  baseTotal = chainT - extraAll;
+  measuring = false;
+  fast = false;
+  resetStage();
+  screenEl.classList.remove('noanim');
+  chainT = 0; T = 0; gated = false; ended = false;
+  renderMarks();
+  updateUI();
+}
+
+/* =====================================================================
+   PLAYER
+   ===================================================================== */
+const extra = () => answers.reduce((t, a) => t + (a === CORRECT ? 0 : (branchDur[a] || 0)), 0);
+const totalNow = () => baseTotal + extra();
+
+function seekTo(ms) {
+  if (!started) return;
+  ms = Math.max(0, Math.min(ms, totalNow()));
+  if (gated && ms >= T) return;     // cannot skip past an unanswered question
+  if (ended && ms >= T) return;
+  if (ended) playing = true;
+  startRun(ms);
+}
+
+function togglePlay() {
+  if (!started) return;
+  if (ended) { playing = true; startRun(0); return; }
+  playing = !playing;
+}
+
+function setSpeed(v) {
+  speed = v;
+  screenEl.style.setProperty('--tm', String(1 / v));
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(now - last, 100);
+  last = now;
+  if (started && playing && !gated && !ended && !fast) advanceTo(T + dt * speed);
+  updateUI();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- UI ---------- */
+const tlFill = $('tlFill'), tlThumb = $('tlThumb'), tlMarks = $('tlMarks'), timeLabel = $('timeLabel');
+const btnPlay = $('btnPlay'), timeline = $('timeline');
+const ICON = {
+  play:   '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  pause:  '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+  replay: '<svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>'
+};
+let iconKey = '';
+let markEls = [];
+let scrubbing = false, scrubFrac = 0;
+
+const fmt = ms => {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+};
+
+function renderMarks() {
+  tlMarks.innerHTML = '';
+  markEls = marks.filter(m => m.t > 0).map(m => {
+    const d = document.createElement('div');
+    d.className = 'tl-mark';
+    tlMarks.appendChild(d);
+    return { d, m };
+  });
+}
+
+function updateUI() {
+  const tot = totalNow();
+  const frac = tot > 0 ? Math.min(1, T / tot) : 0;
+  const shown = scrubbing ? scrubFrac : frac;
+  tlFill.style.width = (shown * 100) + '%';
+  tlThumb.style.left = (shown * 100) + '%';
+  timeLabel.textContent = fmt(shown * tot) + ' / ' + fmt(tot);
+  if (tot > 0) markEls.forEach(({ d, m }) => { d.style.left = ((m.t / tot) * 100) + '%'; });
+  const key = ended ? 'replay' : (playing ? 'pause' : 'play');
+  if (key !== iconKey) { btnPlay.innerHTML = ICON[key]; iconKey = key; }
+  screenEl.classList.toggle('paused', !playing);
+}
+
+const fracFromEvent = e => {
+  const r = timeline.getBoundingClientRect();
+  return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+};
+timeline.addEventListener('pointerdown', e => {
+  if (!started) return;
+  scrubbing = true;
+  scrubFrac = fracFromEvent(e);
+  try { timeline.setPointerCapture(e.pointerId); } catch (_) {}
+});
+timeline.addEventListener('pointermove', e => { if (scrubbing) scrubFrac = fracFromEvent(e); });
+timeline.addEventListener('pointerup', e => {
+  if (!scrubbing) return;
+  scrubbing = false;
+  seekTo(fracFromEvent(e) * totalNow());
+});
+timeline.addEventListener('pointercancel', () => { scrubbing = false; });
+
+btnPlay.addEventListener('click', togglePlay);
+$('btnBack').addEventListener('click', () => seekTo(T - 10000));
+$('btnFwd').addEventListener('click', () => seekTo(T + 10000));
+$('btnRestart').addEventListener('click', () => { if (started) { playing = true; startRun(0); } });
+$('speedSel').addEventListener('change', e => { setSpeed(parseFloat(e.target.value)); e.target.blur(); });
+$('btnMute').addEventListener('click', toggleMute);
+
+function toggleMute() {
+  muted = !muted;
+  $('btnMute').classList.toggle('muted', muted);
+}
+
+// let the keyboard shortcuts keep working after a mouse click on a button
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button');
+  if (b && e.detail > 0) b.blur();
+});
+
+document.addEventListener('keydown', e => {
+  if (!started) return;
+  const tag = e.target.tagName;
+  if (tag === 'SELECT') return;
+  if (tag === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
+  switch (e.code) {
+    case 'Space': case 'KeyK': e.preventDefault(); togglePlay(); break;
+    case 'ArrowLeft': case 'KeyJ': e.preventDefault(); seekTo(T - 10000); break;
+    case 'ArrowRight': case 'KeyL': e.preventDefault(); seekTo(T + 10000); break;
+    case 'KeyM': toggleMute(); break;
+  }
+});
+
+if (window.ResizeObserver) {
+  new ResizeObserver(() => calloutLayer.querySelectorAll('.callout-pill').forEach(placePill)).observe(screenEl);
+}
+
+$('startBtn').addEventListener('click', () => {
+  initAudio();
+  started = true;
+  playing = true;
+  cover.classList.add('gone');
+  controls.classList.remove('idle');
+  startRun(0);
+});
+
+setSpeed(1);
+measure();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

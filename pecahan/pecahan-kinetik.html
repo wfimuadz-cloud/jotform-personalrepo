@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pecahan Kinetik: Pelajaran Visual</title>
+<style>
+  :root {
+    --bg-dark: #0e1017;
+    --stage-bg: #161925;
+    --ink: #ffffff;
+    --muted: #8e95b2;
+    --den-color: #00f0ff;
+    --den-bg: rgba(0, 240, 255, 0.25);
+    --num-color: #ffaa00;
+    --num-bg: rgba(255, 170, 0, 0.35);
+    --bad: #ff3366;
+    --good: #00e676;
+    --gold: #ffd700;
+    --vh: 100vh;
+  }
+  @supports (height: 100dvh) { :root { --vh: 100dvh; } }
+
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    height: var(--vh);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-dark);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+  }
+
+  /* The player always fits the viewport by BOTH width and height (16:9 stage + control bar) */
+  .player {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: max(300px, min(96vw, 980px, calc((var(--vh) - 132px) * 16 / 9)));
+  }
+
+  .screen {
+    --tm: 1;                       /* time multiplier for CSS transitions = 1 / playback speed */
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    container-type: inline-size;   /* lets every overlay size itself from the stage width (cqw) */
+    background: var(--stage-bg);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.8), 0 0 2px rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* Used while the lesson is fast-forwarded to a seek target: no animations, no sound */
+  .noanim, .noanim * { transition: none !important; animation: none !important; }
+  .paused .flash-screen { animation-play-state: paused; }
+
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* ---------- Floating callouts ---------- */
+  .callout-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
+
+  .callout-pill {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: max-content;
+    max-width: 90cqw;             /* long Malay text wraps instead of running off the stage */
+    padding: clamp(5px, 1cqw, 10px) clamp(10px, 1.9cqw, 18px);
+    background: rgba(22, 25, 37, 0.92);
+    backdrop-filter: blur(12px);
+    border-radius: 999px;
+    border: 2px solid var(--muted);
+    color: #fff;
+    font-size: clamp(11px, 2.05cqw, 20px);
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+    transition: all calc(0.4s * var(--tm)) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .callout-pill.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .callout-pill.den  { border-color: var(--den-color); box-shadow: 0 0 20px rgba(0,240,255,0.4); color: var(--den-color); }
+  .callout-pill.num  { border-color: var(--num-color); box-shadow: 0 0 20px rgba(255,170,0,0.5); color: var(--num-color); }
+  .callout-pill.bad  { border-color: var(--bad);  box-shadow: 0 0 20px rgba(255,51,102,0.5); color: var(--bad); }
+  .callout-pill.good { border-color: var(--good); box-shadow: 0 0 20px rgba(0,230,118,0.5); color: var(--good); }
+  .callout-pill.gold { border-color: var(--gold); box-shadow: 0 0 20px rgba(255,215,0,0.5); color: var(--gold); }
+
+  /* ---------- Kinetic centre title ---------- */
+  .center-kinetic {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 92%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .center-kinetic.top { top: 12.5%; }
+
+  .title-kt {
+    font-size: clamp(24px, 6.4cqw, 66px);
+    line-height: 1.05;
+    font-weight: 900;
+    letter-spacing: -1px;
+    color: #fff;
+    text-transform: uppercase;
+    text-shadow: 0 10px 30px rgba(0,0,0,0.9);
+    opacity: 0;
+    transform: scale(0.4) translateY(30px);
+    transition: all calc(0.5s * var(--tm)) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .title-kt.show { opacity: 1; transform: scale(1) translateY(0); }
+
+  .sub-kt {
+    font-size: clamp(13px, 2.7cqw, 28px);
+    font-weight: 700;
+    color: var(--gold);
+    margin-top: 1cqw;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all calc(0.4s * var(--tm)) ease;
+  }
+  .sub-kt.show { opacity: 1; transform: translateY(0); }
+
+  .center-kinetic.compact .title-kt { font-size: clamp(20px, 4.2cqw, 44px); }
+  .center-kinetic.compact .sub-kt   { font-size: clamp(12px, 2.1cqw, 22px); margin-top: 0.4cqw; }
+
+  /* ---------- Flash overlay ---------- */
+  .flash-screen { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 25; border-radius: 24px; }
+  .flash-screen.red   { background: radial-gradient(circle, rgba(255,51,102,0.45) 0%, rgba(255,51,102,0) 70%); }
+  .flash-screen.green { background: radial-gradient(circle, rgba(0,230,118,0.45) 0%, rgba(0,230,118,0) 70%); }
+  .flash-screen.go { animation: flashPulse calc(0.8s * var(--tm)) ease-out; }
+  @keyframes flashPulse {
+    0%   { opacity: 0; transform: scale(0.95); }
+    30%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1); }
+  }
+
+  /* ---------- Quiz card (sits to the right; the pizza slides left so nothing is hidden) ---------- */
+  .qcard {
+    position: absolute;
+    right: 3%;
+    top: 50%;
+    width: max(44%, 190px);
+    max-width: 460px;
+    transform: translateY(-50%) scale(0.7);
+    background: rgba(22, 25, 37, 0.96);
+    border: 3px solid var(--gold);
+    border-radius: 24px;
+    padding: clamp(12px, 2.8cqw, 28px);
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.9), 0 0 40px rgba(255,215,0,0.25);
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+    transition: all calc(0.4s * var(--tm)) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .qcard.show { opacity: 1; pointer-events: auto; transform: translateY(-50%) scale(1); }
+  .qcard h3 { margin: 0 0 clamp(4px, 1cqw, 10px); color: var(--gold); font-size: clamp(14px, 3.1cqw, 30px); font-weight: 900; }
+  .qcard p  { margin: 0 0 clamp(10px, 2.4cqw, 24px); color: #e0e6ed; font-size: clamp(12px, 2.2cqw, 20px); line-height: 1.4; }
+  .qcard .highlight-frac { color: var(--num-color); font-weight: 900; font-size: 1.25em; }
+
+  .opts { display: flex; justify-content: center; gap: clamp(8px, 1.6cqw, 16px); }
+  .opts button {
+    flex: 1;
+    padding: clamp(8px, 1.4cqw, 14px) clamp(8px, 2cqw, 20px);
+    font-size: clamp(16px, 2.8cqw, 28px);
+    font-weight: 900;
+    color: #fff;
+    background: #282c42;
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  }
+  .opts button:hover {
+    background: var(--num-color);
+    color: #000;
+    transform: translateY(-4px) scale(1.06);
+    border-color: #fff;
+    box-shadow: 0 12px 25px rgba(255,170,0,0.5);
+  }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: rgba(14, 16, 23, 0.96);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2cqw, 20px);
+    padding: 0 6%;
+    text-align: center;
+  }
+  .cover h1 { color: #fff; font-size: clamp(20px, 5cqw, 52px); margin: 0; font-weight: 900; }
+  .cover p  { color: var(--muted); font-size: clamp(12px, 2cqw, 20px); margin: 0; }
+  .btn-play {
+    padding: clamp(10px, 1.8cqw, 18px) clamp(26px, 5cqw, 52px);
+    font-size: clamp(14px, 2.4cqw, 22px);
+    font-weight: 900;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, var(--den-color), var(--num-color));
+    color: #0e1017;
+    cursor: pointer;
+    box-shadow: 0 12px 35px rgba(0,240,255,0.4);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .btn-play:hover { transform: scale(1.08) translateY(-3px); box-shadow: 0 18px 45px rgba(255,170,0,0.6); }
+  .gone { display: none !important; }
+
+  /* ---------- SVG helpers ---------- */
+  .anim {
+    transform-box: fill-box;              /* scale/rotate around the element's own centre */
+    transform-origin: center;
+    transition: transform calc(0.8s * var(--tm)) cubic-bezier(0.25, 1, 0.5, 1),
+                opacity   calc(0.6s * var(--tm)) ease,
+                fill      calc(0.5s * var(--tm)) ease,
+                stroke    calc(0.5s * var(--tm)) ease;
+  }
+  .hide { opacity: 0; pointer-events: none; }
+
+  .den-highlight { fill: var(--den-bg) !important; stroke: var(--den-color) !important; stroke-width: 4 !important; filter: drop-shadow(0 0 12px rgba(0,240,255,0.6)); }
+  .num-highlight { fill: var(--num-bg) !important; stroke: var(--num-color) !important; stroke-width: 5 !important; filter: drop-shadow(0 0 18px rgba(255,170,0,0.8)); }
+
+  .cutline { stroke: #ffffff; stroke-width: 4; stroke-dasharray: 8 6; opacity: 0.9; transition: opacity calc(0.5s * var(--tm)) ease; }
+  .cutline.hide { opacity: 0; }
+
+  .plate-rim   { fill: #1f2435; stroke: #3a425e; stroke-width: 6; }
+  .plate-inner { fill: #32384e; }
+  .rice-grain  { fill: #ffffff; opacity: 0.85; }
+
+  .frac-num { font-size: 56px; font-weight: 900; fill: var(--num-color); text-anchor: middle; }
+  .frac-den { font-size: 56px; font-weight: 900; fill: var(--den-color); text-anchor: middle; }
+  .frac-bar { stroke: #fff; stroke-width: 6; stroke-linecap: round; }
+
+  .pizza-crust { fill: #c87a2a; stroke: #804a10; stroke-width: 4; }
+  .pizza-cheese { fill: #f3b128; stroke: #c88910; stroke-width: 2; }
+  .pizza-pep { fill: #e63946; stroke: #b01e2a; stroke-width: 2; }
+  .pizza-sec-outline { fill: none; stroke: var(--gold); stroke-width: 5; stroke-dasharray: 8 6; }
+
+  /* ---------- Player controls ---------- */
+  .controls {
+    background: var(--stage-bg);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 8px 14px 8px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    transition: opacity 0.3s ease;
+  }
+  .controls.idle { opacity: 0.45; pointer-events: none; }
+
+  .timeline { position: relative; height: 22px; cursor: pointer; touch-action: none; }
+  .tl-track { position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; border-radius: 6px; background: rgba(255,255,255,0.12); }
+  .tl-fill  { height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--den-color), var(--num-color)); }
+  .tl-mark  { position: absolute; top: -2px; width: 2px; height: 10px; margin-left: -1px; border-radius: 1px; background: rgba(255,255,255,0.5); pointer-events: none; }
+  .tl-thumb { position: absolute; top: 50%; left: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px rgba(0,240,255,0.8); transition: transform 0.12s ease; pointer-events: none; }
+  .timeline:hover .tl-thumb { transform: scale(1.25); }
+
+  .ctrl-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .cbtn {
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border: none; border-radius: 50%;
+    background: transparent; color: #fff;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .cbtn:hover { background: rgba(255,255,255,0.12); }
+  .cbtn:active { transform: scale(0.92); }
+  .cbtn svg { width: 24px; height: 24px; fill: currentColor; }
+  .cbtn.primary {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--den-color), var(--num-color));
+    color: #0e1017;
+    box-shadow: 0 6px 18px rgba(0,240,255,0.35);
+  }
+  .cbtn.primary:hover { filter: brightness(1.1); }
+  .cbtn.primary svg { width: 28px; height: 28px; }
+  .time { margin-left: 8px; color: var(--muted); font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .spacer { flex: 1; }
+
+  .speed { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+  .speed select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 8px 28px 8px 12px;
+    color: #fff;
+    background: #282c42 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238e95b2'/%3E%3C/svg%3E") no-repeat right 10px center;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .speed select option { background: #161925; color: #fff; }
+  .mute-off { display: none; }
+  .muted .mute-on { display: none; }
+  .muted .mute-off { display: inline; }
+
+  @media (max-width: 520px) {
+    .speed span { display: none; }
+    .time { margin-left: 4px; font-size: 0.8rem; }
+    .cbtn { width: 36px; height: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="player">
+  <div class="screen" id="screen">
+    <svg id="stage" viewBox="0 0 960 540"></svg>
+
+    <div class="callout-layer" id="calloutLayer"></div>
+
+    <div class="center-kinetic" id="titleBox">
+      <div class="title-kt" id="mainTitle"></div>
+      <div class="sub-kt" id="subTitle"></div>
+    </div>
+
+    <div class="flash-screen" id="flash"></div>
+
+    <div class="qcard" id="qcard">
+      <h3>⚡ SOALAN KEJUTAN!</h3>
+      <p>Pilih <span class="highlight-frac">2/3</span> daripada piza.<br>Berapakah keping yang anda akan ambil?</p>
+      <div class="opts" id="opts">
+        <button data-v="2">2</button>
+        <button data-v="4">4</button>
+        <button data-v="5">5</button>
+      </div>
+    </div>
+
+    <div class="cover" id="cover">
+      <h1>Penjelajah Pecahan Kinetik</h1>
+      <p>Perhatikan teks mengikuti visual secara langsung!</p>
+      <button class="btn-play" id="startBtn">MULAKAN PELAJARAN</button>
+    </div>
+  </div>
+
+  <div class="controls idle" id="controls">
+    <div class="timeline" id="timeline" aria-label="Garis masa">
+      <div class="tl-track">
+        <div class="tl-fill" id="tlFill"></div>
+        <div id="tlMarks"></div>
+      </div>
+      <div class="tl-thumb" id="tlThumb"></div>
+    </div>
+    <div class="ctrl-row">
+      <button class="cbtn" id="btnRestart" title="Mula semula" aria-label="Mula semula">
+        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+      <button class="cbtn" id="btnBack" title="Undur 10 saat (←)" aria-label="Undur 10 saat">
+        <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><text x="12" y="16.4" text-anchor="middle" font-size="7.4" font-weight="800" font-family="system-ui, sans-serif">10</text></svg>
+      </button>
+      <button class="cbtn primary" id="btnPlay" title="Main / Jeda (Space)" aria-label="Main atau jeda"></button>
+      <button class="cbtn" id="btnFwd" title="Maju 10 saat (→)" aria-label="Maju 10 saat">
+        <svg viewBox="0 0 24 24"><g transform="translate(24 0) scale(-1 1)"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></g><text x="12" y="16.4" text-anchor="middle" font-size="7.4" font-weight="800" font-family="system-ui, sans-serif">10</text></svg>
+      </button>
+      <span class="time" id="timeLabel">0:00 / 0:00</span>
+      <span class="spacer"></span>
+      <label class="speed"><span>Kelajuan</span>
+        <select id="speedSel" aria-label="Kelajuan main balik">
+          <option value="0.5">0.5×</option>
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+      <button class="cbtn" id="btnMute" title="Bisukan bunyi (M)" aria-label="Bisukan bunyi">
+        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/>
+          <g class="mute-on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></g>
+          <g class="mute-off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 9l5 6M21 9l-5 6"/></g>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+
+const screenEl = $('screen');
+const svg = $('stage');
+const calloutLayer = $('calloutLayer');
+const titleBox = $('titleBox');
+const mainTitle = $('mainTitle');
+const subTitle = $('subTitle');
+const flashEl = $('flash');
+const qcard = $('qcard');
+const cover = $('cover');
+const controls = $('controls');
+
+const TOP = 13, BOT = 87;   // vertical % for callouts: always clear of the drawing area
+
+/* =====================================================================
+   LESSON CLOCK
+   Everything is scheduled on a virtual clock, so the lesson can be paused,
+   sped up/slowed down, and re-built at any time (seek = replay the script
+   instantly up to the target time with animations and sound switched off).
+   ===================================================================== */
+let gen = 0;               // run id; stale runs simply never wake up
+let T = 0;                 // lesson time shown to the viewer (ms)
+let chainT = 0;            // lesson time reached by the running script (ms)
+let timers = [];           // pending virtual timers {due, fn}
+let started = false, playing = false, gated = false, ended = false;
+let speed = 1;
+let fast = false, fastTarget = 0;   // fast = silently rebuilding the lesson up to fastTarget
+let measuring = false;     // dry-run used once to learn the lesson length
+let muted = false;
+
+let answers = [];          // viewer's quiz answers (history, so seeking can replay them)
+const script = [2, 5, 4];  // answers used by the dry-run so every branch is measured
+const branchDur = {};
+let baseTotal = 0;
+let marks = [];
+let pendingAnswer = null;
+
+function addTimer(t) {
+  let i = timers.length;
+  while (i > 0 && timers[i - 1].due > t.due) i--;
+  timers.splice(i, 0, t);
+}
+
+function leaveFast(atT) {
+  if (!fast) return;
+  void document.body.offsetHeight;          // commit styles while transitions are still off
+  fast = false;
+  T = atT;
+  screenEl.classList.remove('noanim');
+  void document.body.offsetHeight;
+}
+
+function sleepUntil(due) {
+  return new Promise(resolve => {
+    if (fast) {
+      if (due <= fastTarget) { resolve(); return; }
+      leaveFast(fastTarget);
+    }
+    addTimer({ due, fn: resolve });
+  });
+}
+
+async function wait(ms) {
+  const g0 = gen;
+  const due = chainT + ms;
+  await sleepUntil(due);
+  if (g0 !== gen) await new Promise(() => {});   // stale run: never continue
+  chainT = due;
+}
+
+function after(ms, fn) {
+  const due = chainT + ms;
+  if (fast && due <= fastTarget) { fn(); return; }
+  addTimer({ due, fn });
+}
+
+function advanceTo(target) {
+  while (timers.length && timers[0].due <= target) timers.shift().fn();
+  T = target;
+}
+
+/* ---------- seeded random so grains look identical on every replay ---------- */
+let seed = 1;
+function rand() {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+/* =====================================================================
+   AUDIO (Web Audio synth, silent while seeking or muted)
+   ===================================================================== */
+let audioCtx = null;
+function initAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) { audioCtx = null; }
+}
+const silent = () => !audioCtx || fast || muted;
+
+function playPop(freq = 440, type = 'sine', duration = 0.08, delay = 0) {
+  if (silent()) return;
+  const t0 = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  osc.frequency.exponentialRampToValueAtTime(freq * 1.4, t0 + duration);
+  gain.gain.setValueAtTime(0.18, t0);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t0);
+  osc.stop(t0 + duration);
+}
+
+function playSwoosh() {
+  if (silent()) return;
+  const bufSize = audioCtx.sampleRate * 0.18;
+  const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  const n = audioCtx.currentTime;
+  filter.frequency.setValueAtTime(300, n);
+  filter.frequency.exponentialRampToValueAtTime(1400, n + 0.09);
+  filter.frequency.exponentialRampToValueAtTime(150, n + 0.18);
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.22, n);
+  gain.gain.exponentialRampToValueAtTime(0.01, n + 0.18);
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  noise.start();
+}
+
+function playCorrectSFX() {
+  [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playPop(f, 'triangle', 0.18, i * 0.08));
+}
+
+function playWrongSFX() {
+  if (silent()) return;
+  const n = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(200, n);
+  osc.frequency.exponentialRampToValueAtTime(100, n + 0.3);
+  gain.gain.setValueAtTime(0.22, n);
+  gain.gain.exponentialRampToValueAtTime(0.01, n + 0.3);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(n + 0.3);
+}
+
+/* =====================================================================
+   CALLOUTS, TITLES, SVG HELPERS
+   ===================================================================== */
+// Keeps a pill fully inside the stage, whatever its text length or the stage size
+function placePill(pill) {
+  const W = calloutLayer.clientWidth, H = calloutLayer.clientHeight;
+  const w = pill.offsetWidth, h = pill.offsetHeight;
+  const m = Math.max(6, W * 0.012);
+  let x = parseFloat(pill.dataset.x) / 100 * W;
+  let y = parseFloat(pill.dataset.y) / 100 * H;
+  x = Math.min(Math.max(x, w / 2 + m), Math.max(w / 2 + m, W - w / 2 - m));
+  y = Math.min(Math.max(y, h / 2 + m), Math.max(h / 2 + m, H - h / 2 - m));
+  pill.style.left = x + 'px';
+  pill.style.top = y + 'px';
+}
+
+function addCallout(id, text, x, y, type = 'den') {
+  let pill = document.getElementById(id);
+  if (!pill) {
+    pill = document.createElement('div');
+    pill.id = id;
+    calloutLayer.appendChild(pill);
+  }
+  pill.className = `callout-pill ${type}`;
+  pill.innerHTML = text;
+  pill.dataset.x = x;
+  pill.dataset.y = y;
+  placePill(pill);
+  void pill.offsetWidth;
+  pill.classList.add('show');
+  playPop(type === 'den' ? 380 : type === 'num' ? 580 : 300, 'triangle', 0.1);
+  return pill;
+}
+
+function hideCallout(id) {
+  const pill = document.getElementById(id);
+  if (!pill) return;
+  pill.classList.remove('show');
+  after(400, () => { if (!pill.classList.contains('show')) pill.remove(); });
+}
+
+function hideAllCallouts() {
+  [...calloutLayer.children].forEach(p => hideCallout(p.id));
+}
+
+function showTitle(main, sub = '', opts = {}) {
+  titleBox.classList.toggle('top', !!opts.top);
+  titleBox.classList.toggle('compact', !!opts.compact);
+  mainTitle.textContent = main;
+  subTitle.textContent = sub;
+  mainTitle.classList.add('show');
+  subTitle.classList.toggle('show', !!sub);
+  playPop(523.25, 'triangle', 0.2);
+}
+
+function hideTitle() {
+  mainTitle.classList.remove('show');
+  subTitle.classList.remove('show');
+}
+
+// hide the title and give it time to fade before drawing underneath
+async function endTitle() {
+  hideTitle();
+  await wait(450);
+}
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function polar(cx, cy, r, deg) {
+  const a = (deg - 90) * Math.PI / 180;
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+}
+
+function sectorPath(cx, cy, r, a0, a1) {
+  const [x0, y0] = polar(cx, cy, r, a0);
+  const [x1, y1] = polar(cx, cy, r, a1);
+  const large = (a1 - a0) > 180 ? 1 : 0;
+  return `M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1} Z`;
+}
+
+let curSceneG = null;
+async function newScene() {
+  hideAllCallouts();
+  const old = curSceneG;
+  curSceneG = el('g', { class: 'anim' }, svg);
+  if (old) {
+    old.style.opacity = '0';
+    old.style.transform = 'scale(0.95)';
+    after(600, () => old.remove());
+    await wait(550);          // let the old scene finish fading before anything new appears
+  }
+  return curSceneG;
+}
+
+function triggerFlash(color) {
+  flashEl.className = 'flash-screen ' + color;
+  void flashEl.offsetWidth;
+  flashEl.classList.add('go');
+  if (color === 'green') playCorrectSFX(); else playWrongSFX();
+}
+
+function drawFraction(parent, cx, cy, n, d) {
+  const f = el('g', { class: 'anim', style: 'opacity:0' }, parent);
+  el('text', { x: cx, y: cy - 18, class: 'frac-num' }, f).textContent = n;
+  el('line', { x1: cx - 60, y1: cy, x2: cx + 60, y2: cy, class: 'frac-bar' }, f);
+  el('text', { x: cx, y: cy + 62, class: 'frac-den' }, f).textContent = d;
+  void document.body.offsetHeight;
+  f.style.opacity = '1';
+  return f;
+}
+
+function mark(name, post = false) {
+  if (measuring) marks.push({ name, t: chainT, post });
+}
+
+/* =====================================================================
+   SCENES
+   ===================================================================== */
+
+// SCENE 0: INTRO
+async function sceneIntro() {
+  await newScene();
+  mark('Pengenalan');
+  showTitle('PECAHAN', 'Bahagian daripada Keseluruhan');
+  await wait(2200);
+
+  showTitle('PENYEBUT', 'Jumlah Bahagian Sama Besar');
+  addCallout('c-den-intro', '👇 PENYEBUT = Nombor Bawah', 50, 76, 'den');
+  await wait(2800);
+  hideCallout('c-den-intro');
+
+  showTitle('PENGANGKA', 'Bahagian yang Kita Fokuskan');
+  addCallout('c-num-intro', '👆 PENGANGKA = Nombor Atas', 50, 24, 'num');
+  await wait(2800);
+
+  hideTitle();
+  hideAllCallouts();
+  await wait(450);
+}
+
+// SCENE 1: BREAD (1/2)
+async function sceneBread() {
+  const g = await newScene();
+  mark('Roti');
+  showTitle('1 / 2', 'Contoh Roti');
+  await wait(1400);
+  await endTitle();
+
+  const breadG = el('g', { class: 'anim' }, g);
+  const crust = el('rect', { x: 340, y: 190, width: 280, height: 160, rx: 30, fill: '#c87a2a', stroke: '#804a10', 'stroke-width': 4 }, breadG);
+  const inside = el('rect', { x: 352, y: 202, width: 256, height: 136, rx: 22, fill: '#f5d8a8' }, breadG);
+
+  addCallout('c-bread1', '🍞 1 Keseluruhan Roti', 50, TOP, 'gold');
+  await wait(2200);
+
+  playSwoosh();
+  const cutLine = el('line', { x1: 480, y1: 160, x2: 480, y2: 380, class: 'cutline' }, g);
+  await wait(800);
+
+  crust.remove();
+  inside.remove();
+  cutLine.remove();
+
+  const sliceL = el('rect', { x: 336, y: 190, width: 140, height: 160, rx: 22, fill: '#f5d8a8', stroke: '#804a10', 'stroke-width': 4, class: 'anim' }, breadG);
+  const sliceR = el('rect', { x: 484, y: 190, width: 140, height: 160, rx: 22, fill: '#f5d8a8', stroke: '#804a10', 'stroke-width': 4, class: 'anim' }, breadG);
+  sliceL.classList.add('den-highlight');
+  sliceR.classList.add('den-highlight');
+  addCallout('c-bread1', '2 KEPING SAMA BESAR = PENYEBUT 2', 50, BOT, 'den');
+  await wait(3000);
+
+  // pick one slice
+  sliceL.classList.remove('den-highlight');
+  sliceL.classList.add('num-highlight');
+  sliceL.style.transform = 'translate(-30px, -34px) rotate(-5deg)';
+  playPop(587.33, 'triangle', 0.15);
+  hideCallout('c-bread1');
+  addCallout('c-num1', '1 KEPING DIAMBIL = PENGANGKA 1', 30, TOP, 'num');
+  addCallout('c-den1', '2 JUMLAH KEPING', 68, BOT, 'den');
+  await wait(3200);
+
+  // stack them like a fraction: 1 piece over 2 pieces
+  sliceL.style.transform = 'translate(-106px, -85px) scale(0.6)';
+  sliceR.style.transform = 'translate(-209px, 60px) scale(0.6)';
+  const ghost = el('rect', { x: 336, y: 190, width: 140, height: 160, rx: 22, fill: '#f5d8a8', stroke: '#804a10', 'stroke-width': 4, class: 'den-highlight anim', style: 'opacity:0; transform: translate(-151px, 60px) scale(0.6);' }, breadG);
+  const barG = el('g', { class: 'anim', style: 'opacity:0' }, g);
+  el('line', { x1: 200, y1: 258, x2: 400, y2: 258, class: 'frac-bar' }, barG);
+  void document.body.offsetHeight;
+  ghost.style.opacity = '1';
+  barG.style.opacity = '1';
+
+  drawFraction(g, 720, 270, '1', '2');
+  hideCallout('c-num1');
+  hideCallout('c-den1');
+  addCallout('c-eq1', '1 Bahagian Daripada 2 Bahagian Sama Besar = 1/2!', 50, BOT, 'gold');
+  await wait(3500);
+}
+
+// SCENE 2: PENCILS (1/3)
+async function scenePencils() {
+  const g = await newScene();
+  mark('Pensel');
+  showTitle('1 / 3', 'Contoh Pensel');
+  await wait(1400);
+  await endTitle();
+
+  const colors = ['#ff4d6d', '#00f0ff', '#ffb703'];
+  const pencils = [];
+  for (let i = 0; i < 3; i++) {
+    const x = 345 + i * 110;
+    const pG = el('g', { class: 'anim', style: 'transform: translateY(-200px); opacity:0;' }, g);
+    const body = el('rect', { x, y: 200, width: 50, height: 150, rx: 6, fill: colors[i], stroke: '#10121b', 'stroke-width': 3, class: 'anim' }, pG);
+    el('polygon', { points: `${x},350 ${x+50},350 ${x+25},395`, fill: '#f5d8a8', stroke: '#804a10', 'stroke-width': 2 }, pG);
+    el('polygon', { points: `${x+18},378 ${x+32},378 ${x+25},395`, fill: '#222' }, pG);
+    el('rect', { x, y: 180, width: 50, height: 20, rx: 4, fill: '#ff85a1', stroke: '#c94b68', 'stroke-width': 2 }, pG);
+    pencils.push({ pG, body });
+  }
+  pencils.forEach((p, idx) => {
+    after(idx * 150, () => {
+      p.pG.style.transform = 'translateY(0)';
+      p.pG.style.opacity = '1';
+      playPop(400 + idx * 120, 'sine', 0.1);
+    });
+  });
+  await wait(800);
+
+  pencils.forEach(p => p.body.classList.add('den-highlight'));
+  addCallout('c-p-den', '3 JUMLAH PENSEL = PENYEBUT 3', 50, BOT, 'den');
+  await wait(3000);
+
+  pencils[0].body.classList.remove('den-highlight');
+  pencils[0].body.classList.add('num-highlight');
+  pencils[0].pG.style.transform = 'translateY(-40px) scale(1.1)';
+  hideCallout('c-p-den');
+  addCallout('c-p-num', '1 PENSEL DIPILIH = PENGANGKA 1', 30, TOP, 'num');
+  addCallout('c-p-rem', '3 JUMLAH PENSEL', 66, BOT, 'den');
+  await wait(3000);
+
+  pencils[0].pG.style.transform = 'translate(-170px, -20px)';
+  drawFraction(g, 760, 270, '1', '3');
+  hideCallout('c-p-num');
+  hideCallout('c-p-rem');
+  addCallout('c-p-eq', '1 Pensel Daripada 3 Jumlah = 1/3!', 50, BOT, 'gold');
+  await wait(3200);
+}
+
+// SCENE 3: RICE PLATE (1/4)
+async function sceneRice() {
+  const g = await newScene();
+  mark('Nasi');
+  showTitle('1 / 4', 'Contoh Sepinggan Nasi');
+  await wait(1400);
+  await endTitle();
+
+  const cx = 480, cy = 266;
+  const plateG = el('g', { class: 'anim' }, g);
+  el('circle', { cx, cy, r: 130, class: 'plate-rim' }, plateG);
+  el('circle', { cx, cy, r: 112, class: 'plate-inner' }, plateG);
+  for (let i = 0; i < 45; i++) {
+    const angle = rand() * Math.PI * 2;
+    const r = rand() * 92;
+    const rx = cx + r * Math.cos(angle), ry = cy + r * Math.sin(angle);
+    el('ellipse', { cx: rx, cy: ry, rx: 6, ry: 3, class: 'rice-grain', transform: `rotate(${rand() * 180} ${rx} ${ry})` }, plateG);
+  }
+
+  addCallout('c-rice-whole', '🍚 1 Pinggan Nasi', 50, TOP, 'gold');
+  await wait(2000);
+
+  playSwoosh();
+  el('line', { x1: cx, y1: cy - 120, x2: cx, y2: cy + 120, class: 'cutline' }, g);
+  el('line', { x1: cx - 120, y1: cy, x2: cx + 120, y2: cy, class: 'cutline' }, g);
+  await wait(600);
+
+  const quadrants = [];
+  [[270, 360], [0, 90], [90, 180], [180, 270]].forEach(ang => {
+    quadrants.push(el('path', { d: sectorPath(cx, cy, 108, ang[0], ang[1]), class: 'anim' }, g));
+  });
+  quadrants.forEach(q => q.classList.add('den-highlight'));
+  hideCallout('c-rice-whole');
+  addCallout('c-rice-den', '4 SUKU SAMA BESAR = PENYEBUT 4', 50, BOT, 'den');
+  await wait(3200);
+
+  quadrants[0].classList.remove('den-highlight');
+  quadrants[0].classList.add('num-highlight');
+  quadrants[0].style.transform = 'translate(-20px, -20px)';
+  playPop(620, 'triangle', 0.18);
+  hideCallout('c-rice-den');
+  addCallout('c-rice-num', '1 SUKU DIFOKUSKAN = PENGANGKA 1', 30, TOP, 'num');
+  addCallout('c-rice-den2', '4 JUMLAH SUKU = PENYEBUT 4', 70, BOT, 'den');
+  await wait(3200);
+
+  drawFraction(g, 770, cy, '1', '4');
+  hideCallout('c-rice-num');
+  hideCallout('c-rice-den2');
+  addCallout('c-rice-eq', '1 Bahagian Daripada 4 Suku = 1/4!', 50, BOT, 'gold');
+  await wait(3500);
+}
+
+/* ---------- Pizza helpers (shared by the 8-slice scene and the quiz) ---------- */
+const PZ = { cx: 480, cy: 270, R: 120, r: 106 };
+
+// n slices grouped in pairs; each pair lives in its own <g> so it can move (with its outline) as one piece
+function buildPizza(parent, n) {
+  const { cx, cy, R, r } = PZ;
+  const step = 360 / n;
+  const pW = el('g', { class: 'anim' }, parent);
+  el('circle', { cx, cy, r: R, class: 'pizza-crust' }, pW);
+  el('circle', { cx, cy, r, class: 'pizza-cheese' }, pW);
+  const groups = [];
+  for (let k = 0; k < n / 2; k++) groups.push(el('g', { class: 'anim' }, pW));
+  const slices = [];
+  for (let i = 0; i < n; i++) {
+    const slG = el('g', { class: 'anim' }, groups[Math.floor(i / 2)]);
+    const path = el('path', { d: sectorPath(cx, cy, r, i * step, (i + 1) * step), class: 'pizza-cheese anim' }, slG);
+    const [px, py] = polar(cx, cy, R * 0.55, i * step + step / 2);
+    el('circle', { cx: px, cy: py, r: n === 8 ? 10 : 12, class: 'pizza-pep' }, slG);
+    slices.push({ slG, path });
+  }
+  const cuts = [];
+  for (let i = 0; i < n; i++) {
+    const [x, y] = polar(cx, cy, R, i * step);
+    cuts.push(el('line', { x1: cx, y1: cy, x2: x, y2: y, class: 'cutline' }, pW));
+  }
+  return { pW, groups, slices, cuts, n };
+}
+
+const groupAngle = (k, n) => k * 2 * (360 / n) + (360 / n);
+
+function moveGroup(grp, dist, ang) {
+  const [x, y] = polar(0, 0, dist, ang);
+  grp.style.transform = `translate(${x}px, ${y}px)`;
+}
+
+function addOutline(P, k) {
+  const { cx, cy, r } = PZ;
+  const step = 360 / P.n;
+  const o = el('path', { d: sectorPath(cx, cy, r + 6, k * 2 * step, (k + 1) * 2 * step), class: 'pizza-sec-outline anim', style: 'opacity:0' }, P.groups[k]);
+  void document.body.offsetHeight;
+  o.style.opacity = '1';
+  return o;
+}
+
+function removeOutline(o) {
+  o.style.opacity = '0';
+  after(600, () => o.remove());
+}
+
+// SCENE 4: 1/4 OF AN 8-SLICE PIZZA (1/4 = 2 slices, not 1)
+async function scenePizzaQuarter8() {
+  const g = await newScene();
+  mark('Piza (8 keping)');
+  showTitle('1 / 4', 'Contoh Piza (8 Keping)');
+  await wait(1400);
+  await endTitle();
+
+  const P = buildPizza(g, 8);
+  P.slices.forEach(s => s.path.classList.add('den-highlight'));
+  addCallout('c-8p-cut', '🍕 1 Piza dipotong kepada 8 KEPING SAMA BESAR', 50, TOP, 'den');
+  await wait(3000);
+
+  hideCallout('c-8p-cut');
+  addCallout('c-8p-quest', 'Adakah 1/4 bermaksud ambil 1 keping sahaja?', 50, TOP, 'gold');
+  await wait(2400);
+
+  // group 8 slices into 4 quarters (2 slices each); outlines travel with their quarter
+  P.groups.forEach((grp, k) => { addOutline(P, k); moveGroup(grp, 16, groupAngle(k, 8)); });
+  P.cuts.forEach(c => c.classList.add('hide'));
+  playSwoosh();
+  hideCallout('c-8p-quest');
+  addCallout('c-8p-group', '8 Keping dikumpulkan kepada 4 Suku = 2 Keping setiap Suku!', 50, BOT, 'den');
+  await wait(4200);
+
+  // pull out one quarter
+  moveGroup(P.groups[0], 42, groupAngle(0, 8));
+  [0, 1].forEach(i => { P.slices[i].path.classList.remove('den-highlight'); P.slices[i].path.classList.add('num-highlight'); });
+  playPop(659.25, 'triangle', 0.2);
+  hideCallout('c-8p-group');
+  addCallout('c-8p-num', '1 Suku = 2 KEPING (Bukan 1!)', 30, TOP, 'num');
+  addCallout('c-8p-den', '4 Jumlah Suku = 8 Jumlah Keping', 72, BOT, 'den');
+  await wait(3800);
+
+  drawFraction(g, 790, PZ.cy, '1', '4');
+  hideCallout('c-8p-num');
+  hideCallout('c-8p-den');
+  addCallout('c-8p-eq', '1 Suku daripada 4 = 2/8 = 1/4!', 50, BOT, 'good');
+  await wait(4000);
+}
+
+// SCENE 5: INTERACTIVE PIZZA QUIZ
+let Q = null;
+
+function askQuestion() {
+  return new Promise(resolve => {
+    gated = true;
+    T = chainT;
+    qcard.classList.add('show');
+    playPop(587.33, 'triangle', 0.2);
+    pendingAnswer = resolve;
+  });
+}
+
+$('opts').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !pendingAnswer) return;
+  const resolve = pendingAnswer;
+  pendingAnswer = null;
+  gated = false;
+  qcard.classList.remove('show');
+  resolve(parseInt(b.dataset.v, 10));
+});
+
+async function handleWrongOption2() {
+  const outs = Q.groups.map((_, k) => addOutline(Q, k));
+  addCallout('c-q2-sec', '3 Bahagian (2 Keping Setiap Satu)', 50, TOP, 'den');
+  await wait(2800);
+
+  moveGroup(Q.groups[0], 34, groupAngle(0, 6));
+  Q.slices[0].path.classList.add('num-highlight');
+  Q.slices[1].path.classList.add('num-highlight');
+  triggerFlash('red');
+  addCallout('c-q2-err', '❌ 2 Keping = Hanya 1 Bahagian daripada 3 = 1/3 (BUKAN 2/3!)', 50, BOT, 'bad');
+  await wait(4200);
+  outs.forEach(removeOutline);
+}
+
+async function handleWrongOption5() {
+  for (let i = 0; i < 5; i++) {
+    const [x, y] = polar(0, 0, 32, i * 60 + 30);
+    Q.slices[i].slG.style.transform = `translate(${x}px, ${y}px)`;
+    Q.slices[i].path.classList.add('num-highlight');
+    playPop(350 + i * 50, 'sine', 0.08);
+    await wait(200);
+  }
+  triggerFlash('red');
+  addCallout('c-q5-err', '❌ 5 Keping = 5/6 Piza (TERLALU BANYAK!)', 50, BOT, 'bad');
+  await wait(4000);
+}
+
+async function handleCorrectOption4() {
+  const outs = Q.groups.map((_, k) => addOutline(Q, k));
+  addCallout('c-q4-sec', '3 Jumlah Bahagian (Penyebut)', 50, TOP, 'den');
+  await wait(2200);
+
+  moveGroup(Q.groups[0], 34, groupAngle(0, 6));
+  moveGroup(Q.groups[1], 34, groupAngle(1, 6));
+  for (let i = 0; i < 4; i++) Q.slices[i].path.classList.add('num-highlight');
+  triggerFlash('green');
+  hideCallout('c-q4-sec');
+  showTitle('BETUL! 🎉', '4 Keping = 2/3 daripada 6 Keping', { top: true, compact: true });
+  addCallout('c-q4-win', '✅ 4 Keping daripada 6 = 4/6 = 2/3!', 50, BOT, 'good');
+  await wait(4200);
+
+  hideTitle();
+  outs.forEach(removeOutline);
+  await wait(450);
+}
+
+async function scenePizzaQuiz() {
+  const g = await newScene();
+  mark('Cabaran Piza');
+  showTitle('CABARAN PIZA!', 'Soalan Interaktif Kejutan');
+  await wait(1800);
+  await endTitle();
+
+  Q = buildPizza(g, 6);
+  Q.cuts.forEach(c => c.classList.add('hide'));
+  addCallout('c-p-whole', '🍕 1 Keseluruhan Piza', 50, TOP, 'gold');
+  await wait(1800);
+
+  playSwoosh();
+  Q.cuts.forEach(c => c.classList.remove('hide'));
+  Q.slices.forEach(s => s.path.classList.add('den-highlight'));
+  hideCallout('c-p-whole');
+  addCallout('c-p-cuts', '6 KEPING SAMA BESAR = PENYEBUT 6', 50, BOT, 'den');
+  await wait(2800);
+
+  // show how 6 slices become 3 sections (denominator 3)
+  hideCallout('c-p-cuts');
+  addCallout('c-p-trans', 'Untuk mencari 2/3, kita kumpulkan keping kepada 3 BAHAGIAN...', 50, TOP, 'gold');
+  await wait(2000);
+
+  const outs = Q.groups.map((grp, k) => { const o = addOutline(Q, k); moveGroup(grp, 22, groupAngle(k, 6)); return o; });
+  Q.cuts.forEach(c => c.classList.add('hide'));
+  playSwoosh();
+  hideCallout('c-p-trans');
+  addCallout('c-p-grouped', '✨ 6 Keping berpasangan 2-2 = 3 BAHAGIAN SAMA BESAR!', 50, BOT, 'den');
+  await wait(3800);
+
+  Q.groups.forEach(grp => moveGroup(grp, 0, 0));
+  outs.forEach(removeOutline);
+  hideCallout('c-p-grouped');
+  await wait(900);
+
+  let attempt = 0;
+  while (true) {
+    const tAttempt = chainT;
+    hideAllCallouts();
+    Q.slices.forEach(s => {
+      s.slG.style.transform = 'translate(0px, 0px)';
+      s.path.classList.remove('num-highlight');
+      s.path.classList.add('den-highlight');
+    });
+    Q.groups.forEach(grp => moveGroup(grp, 0, 0));
+
+    // slide the pizza left so the question card never covers it
+    Q.pW.style.transform = 'translate(-190px, 0px)';
+    await wait(900);
+
+    const known = measuring ? script : answers;
+    let choice;
+    if (fast && attempt < known.length) {
+      choice = known[attempt];                 // replaying: reuse the viewer's earlier answer
+    } else {
+      if (fast) leaveFast(chainT);             // seeking forward stops at the question
+      choice = await askQuestion();
+      answers.length = attempt;
+      answers.push(choice);
+    }
+    attempt++;
+
+    Q.pW.style.transform = 'translate(0px, 0px)';
+    await wait(800);
+
+    if (choice === 2) await handleWrongOption2();
+    else if (choice === 5) await handleWrongOption5();
+    else { await handleCorrectOption4(); break; }
+
+    if (measuring) branchDur[choice] = chainT - tAttempt;
+  }
+}
+
+// SCENE 6: WRAP UP
+async function sceneWrapUp() {
+  await newScene();
+  mark('Rumusan', true);
+  showTitle('RUMUSAN PELAJARAN');
+  await wait(1800);
+
+  showTitle('PENYEBUT', 'Jumlah Bahagian Sama Besar (Nombor Bawah)');
+  addCallout('c-wrap-den', '👇 Jumlah Bahagian Sama Besar Diserlahkan dengan Biru Kehijauan', 50, 76, 'den');
+  await wait(3200);
+
+  showTitle('PENGANGKA', 'Bahagian yang Difokuskan (Nombor Atas)');
+  addCallout('c-wrap-num', '👆 Bahagian Terpilih Diserlahkan dengan Emas', 50, 24, 'num');
+  await wait(3200);
+
+  hideTitle();
+  hideAllCallouts();
+  await wait(500);
+
+  showTitle('TAHNIAH! 🎓', 'Anda Telah Menguasai Pecahan!');
+  await wait(1500);
+}
+
+/* =====================================================================
+   RUNNER
+   ===================================================================== */
+async function runLesson(myGen) {
+  await sceneIntro();
+  await sceneBread();
+  await scenePencils();
+  await sceneRice();
+  await scenePizzaQuarter8();
+  await scenePizzaQuiz();
+  await sceneWrapUp();
+  if (myGen !== gen) return;
+  if (measuring) finishMeasure(); else finishRun();
+}
+
+function resetStage() {
+  svg.innerHTML = '';
+  curSceneG = null;
+  Q = null;
+  calloutLayer.innerHTML = '';
+  mainTitle.classList.remove('show');
+  subTitle.classList.remove('show');
+  mainTitle.textContent = '';
+  subTitle.textContent = '';
+  titleBox.classList.remove('top', 'compact');
+  flashEl.className = 'flash-screen';
+  qcard.classList.remove('show');
+}
+
+// (Re)build the lesson from the start and fast-forward silently to `target` ms
+function startRun(target) {
+  gen++;
+  timers.length = 0;
+  pendingAnswer = null;
+  measuring = false;
+  screenEl.classList.add('noanim');
+  resetStage();
+  void document.body.offsetHeight;
+  chainT = 0; T = 0; gated = false; ended = false;
+  seed = 20241024;
+  if (target > 0) {
+    fast = true;
+    fastTarget = target;
+  } else {
+    fast = false;
+    screenEl.classList.remove('noanim');
+    void document.body.offsetHeight;
+  }
+  runLesson(gen);
+}
+
+function finishRun() {
+  if (fast) leaveFast(chainT);
+  T = chainT;
+  ended = true;
+}
+
+// One silent pass through every branch to learn the lesson's length and chapter times
+function measure() {
+  gen++;
+  timers.length = 0;
+  measuring = true;
+  marks = [];
+  screenEl.classList.add('noanim');
+  resetStage();
+  chainT = 0; T = 0;
+  seed = 20241024;
+  fast = true;
+  fastTarget = Infinity;
+  runLesson(gen);
+}
+
+function finishMeasure() {
+  const extraAll = (branchDur[2] || 0) + (branchDur[5] || 0);
+  baseTotal = chainT - extraAll;
+  marks.forEach(m => { if (m.post) m.t -= extraAll; });
+  measuring = false;
+  fast = false;
+  resetStage();
+  screenEl.classList.remove('noanim');
+  chainT = 0; T = 0; ended = false; gated = false;
+  renderMarks();
+  updateUI();
+}
+
+/* =====================================================================
+   PLAYER
+   ===================================================================== */
+const extra = () => answers.reduce((s, a) => s + (a === 4 ? 0 : (branchDur[a] || 0)), 0);
+const totalNow = () => baseTotal + extra();
+
+function seekTo(ms) {
+  if (!started) return;
+  ms = Math.max(0, Math.min(ms, totalNow()));
+  if (gated && ms >= T) return;     // can't skip past an unanswered question
+  if (ended && ms >= T) return;
+  if (ended) playing = true;
+  startRun(ms);
+}
+
+function togglePlay() {
+  if (!started) return;
+  if (ended) { playing = true; startRun(0); return; }
+  playing = !playing;
+}
+
+function setSpeed(v) {
+  speed = v;
+  screenEl.style.setProperty('--tm', String(1 / v));
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(now - last, 100);
+  last = now;
+  if (started && playing && !gated && !ended && !fast) advanceTo(T + dt * speed);
+  updateUI();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- UI ---------- */
+const tlFill = $('tlFill'), tlThumb = $('tlThumb'), tlMarks = $('tlMarks'), timeLabel = $('timeLabel');
+const btnPlay = $('btnPlay'), timeline = $('timeline');
+const ICON = {
+  play:   '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  pause:  '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+  replay: '<svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>'
+};
+let iconKey = '';
+let markEls = [];
+let scrubbing = false, scrubFrac = 0;
+
+const fmt = ms => {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+};
+
+function renderMarks() {
+  tlMarks.innerHTML = '';
+  markEls = marks.filter(m => m.t > 0).map(m => {
+    const d = document.createElement('div');
+    d.className = 'tl-mark';
+    tlMarks.appendChild(d);
+    return { d, m };
+  });
+}
+
+function updateUI() {
+  const tot = totalNow();
+  const frac = tot > 0 ? Math.min(1, T / tot) : 0;
+  const shown = scrubbing ? scrubFrac : frac;
+  tlFill.style.width = (shown * 100) + '%';
+  tlThumb.style.left = (shown * 100) + '%';
+  timeLabel.textContent = fmt(shown * tot) + ' / ' + fmt(tot);
+  if (tot > 0) markEls.forEach(({ d, m }) => { d.style.left = (((m.t + (m.post ? extra() : 0)) / tot) * 100) + '%'; });
+  const key = ended ? 'replay' : (playing ? 'pause' : 'play');
+  if (key !== iconKey) { btnPlay.innerHTML = ICON[key]; iconKey = key; }
+  screenEl.classList.toggle('paused', !playing);
+}
+
+const fracFromEvent = e => {
+  const r = timeline.getBoundingClientRect();
+  return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+};
+timeline.addEventListener('pointerdown', e => {
+  if (!started) return;
+  scrubbing = true;
+  scrubFrac = fracFromEvent(e);
+  try { timeline.setPointerCapture(e.pointerId); } catch (_) {}
+});
+timeline.addEventListener('pointermove', e => { if (scrubbing) scrubFrac = fracFromEvent(e); });
+timeline.addEventListener('pointerup', e => {
+  if (!scrubbing) return;
+  scrubbing = false;
+  seekTo(fracFromEvent(e) * totalNow());
+});
+timeline.addEventListener('pointercancel', () => { scrubbing = false; });
+
+btnPlay.addEventListener('click', togglePlay);
+$('btnBack').addEventListener('click', () => seekTo(T - 10000));
+$('btnFwd').addEventListener('click', () => seekTo(T + 10000));
+$('btnRestart').addEventListener('click', () => { if (started) { playing = true; startRun(0); } });
+$('speedSel').addEventListener('change', e => { setSpeed(parseFloat(e.target.value)); e.target.blur(); });
+$('btnMute').addEventListener('click', toggleMute);
+
+function toggleMute() {
+  muted = !muted;
+  $('btnMute').classList.toggle('muted', muted);
+}
+
+// let the keyboard shortcuts keep working after a mouse click on a button
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button');
+  if (b && e.detail > 0) b.blur();
+});
+
+document.addEventListener('keydown', e => {
+  if (!started) return;
+  const tag = e.target.tagName;
+  if (tag === 'SELECT') return;
+  if (tag === 'BUTTON' && (e.code === 'Space' || e.code === 'Enter')) return;
+  switch (e.code) {
+    case 'Space': case 'KeyK': e.preventDefault(); togglePlay(); break;
+    case 'ArrowLeft': case 'KeyJ': e.preventDefault(); seekTo(T - 10000); break;
+    case 'ArrowRight': case 'KeyL': e.preventDefault(); seekTo(T + 10000); break;
+    case 'KeyM': toggleMute(); break;
+  }
+});
+
+if (window.ResizeObserver) {
+  new ResizeObserver(() => calloutLayer.querySelectorAll('.callout-pill').forEach(placePill)).observe(screenEl);
+}
+
+$('startBtn').addEventListener('click', () => {
+  initAudio();
+  started = true;
+  playing = true;
+  cover.classList.add('gone');
+  controls.classList.remove('idle');
+  startRun(0);
+});
+
+setSpeed(1);
+measure();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
