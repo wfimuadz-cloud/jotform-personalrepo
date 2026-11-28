@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latihan Peratusan KSSR (Tahun 5 & 6)</title>
+  <style>
+    :root {
+      --bg: #0f1220;
+      --surface: #181d33;
+      --surface-alt: #202744;
+      --border: #2f385c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --amber: #fbbf24;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --red: #fb7185;
+      --red-bg: rgba(251, 113, 133, 0.14);
+      --focus: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .app-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge-level {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .score-pill {
+      color: var(--amber);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 5%;
+      background: linear-gradient(90deg, var(--cyan), var(--amber));
+      transition: width 0.25s ease;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topic-tag {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .question-text {
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--text);
+      word-wrap: break-word;
+    }
+
+    .hl-cyan {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .hl-amber {
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 3px;
+      font-weight: 700;
+    }
+
+    .frac .num {
+      color: var(--amber);
+      padding: 0 4px 2px 4px;
+      border-bottom: 2px solid var(--text);
+      font-size: 0.92em;
+    }
+
+    .frac .den {
+      color: var(--cyan);
+      padding: 2px 4px 0 4px;
+      font-size: 0.92em;
+    }
+
+    .visual-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .visual-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .visual-caption {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* CSS Price Tag Visual */
+    .price-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-alt);
+      border: 2px dashed var(--amber);
+      border-radius: 12px;
+      padding: 10px 16px;
+      max-width: 100%;
+    }
+
+    .price-hole {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .price-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .price-orig {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .price-disc {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--amber);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 440px) {
+      .options-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 56px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 1.02rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+    }
+
+    .option-btn:focus-visible,
+    .primary-btn:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .opt-letter {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .opt-value {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      word-break: break-word;
+    }
+
+    .opt-status {
+      font-size: 0.88rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .option-btn.is-correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+
+    .option-btn.is-correct .opt-letter {
+      background: var(--green);
+      color: #06281e;
+      border-color: var(--green);
+    }
+
+    .option-btn.is-wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+    }
+
+    .option-btn.is-wrong .opt-letter {
+      background: var(--red);
+      color: #2b060d;
+      border-color: var(--red);
+    }
+
+    .feedback-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .feedback-box.show {
+      display: flex;
+    }
+
+    .feedback-box.correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+
+    .feedback-box.wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+    }
+
+    .feedback-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-box.correct .feedback-title {
+      color: var(--green);
+    }
+
+    .feedback-box.wrong .feedback-title {
+      color: var(--red);
+    }
+
+    .feedback-text {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--cyan);
+      color: #07131a;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary-btn:hover {
+      background: #38e1fa;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .result-hero {
+      text-align: center;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-score {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1.1;
+    }
+
+    .result-band {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .result-msg {
+      font-size: 0.96rem;
+      color: var(--text);
+      max-width: 44ch;
+    }
+
+    .review-heading {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--amber);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .review-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92rem;
+    }
+
+    .review-q {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .review-ans {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .review-user {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .review-exp {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Kuiz Peratusan Matematik Tahun 5 dan 6">
+    <header class="header">
+      <div class="title-row">
+        <h1 class="app-title">Latihan Peratusan KSSR</h1>
+        <span class="badge-level">Tahun 5 &amp; 6</span>
+      </div>
+      <div class="stats-row">
+        <span id="progress-label" aria-live="polite">Soalan 1 / 20</span>
+        <span id="score-label" class="score-pill" aria-live="polite">Markah: 0</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1" id="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </header>
+
+    <!-- Quiz Screen -->
+    <section class="card" id="quiz-screen" aria-labelledby="question-heading">
+      <span class="topic-tag" id="topic-tag">Pemahaman Peratusan</span>
+
+      <div class="question-text" id="question-heading"></div>
+
+      <div class="visual-box hidden" id="visual-container"></div>
+
+      <div class="options-grid" id="options-container" role="group" aria-label="Pilihan jawapan"></div>
+
+      <div class="feedback-box" id="feedback-box" role="status" aria-live="polite">
+        <div class="feedback-title" id="feedback-title"></div>
+        <p class="feedback-text" id="feedback-text"></p>
+      </div>
+
+      <button type="button" class="primary-btn hidden" id="next-btn">Seterusnya &rarr;</button>
+    </section>
+
+    <!-- Results Screen -->
+    <section class="card hidden" id="result-screen" aria-labelledby="result-heading">
+      <div class="result-hero">
+        <h2 id="result-heading" class="result-band">Keputusan Kuiz</h2>
+        <div class="result-score" id="final-score">0 / 20</div>
+        <p class="result-msg" id="result-message"></p>
+      </div>
+
+      <div id="review-section">
+        <h3 class="review-heading" id="review-heading">Semakan Soalan yang Salah</h3>
+        <div class="review-list" id="review-list"></div>
+      </div>
+
+      <button type="button" class="primary-btn" id="restart-btn">&#8635; Cuba Lagi</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      function f(n, d) {
+        return '<span class="frac" aria-label="' + n + ' per ' + d + '">' +
+          '<span class="num">' + n + '</span>' +
+          '<span class="den">' + d + '</span>' +
+          '</span>';
+      }
+
+      function svgHundredGrid(shadedCount, label) {
+        var size = 160;
+        var cell = size / 10;
+        var rects = "";
+        for (var r = 0; r < 10; r++) {
+          for (var c = 0; c < 10; c++) {
+            var idx = c * 10 + r;
+            var fill = idx < shadedCount ? "#fbbf24" : "#181d33";
+            rects += '<rect x="' + (c * cell) + '" y="' + (r * cell) + '" width="' + cell + '" height="' + cell + '" fill="' + fill + '" stroke="#22d3ee" stroke-width="1"/>';
+          }
+        }
+        return '<svg viewBox="0 0 ' + size + ' ' + size + '" width="150" height="150" role="img" aria-label="' + label + '">' + rects + '</svg>' +
+          '<span class="visual-caption">' + label + '</span>';
+      }
+
+      function svgBarSegments(total, shaded, label) {
+        var w = 280, h = 42;
+        var cw = w / total;
+        var rects = "";
+        for (var i = 0; i < total; i++) {
+          var fill = i < shaded ? "#fbbf24" : "#181d33";
+          rects += '<rect x="' + (i * cw).toFixed(2) + '" y="2" width="' + cw.toFixed(2) + '" height="' + (h - 4) + '" fill="' + fill + '" stroke="#22d3ee" stroke-width="2"/>';
+        }
+        return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="280" height="42" role="img" aria-label="' + label + '">' + rects + '</svg>' +
+          '<span class="visual-caption">' + label + '</span>';
+      }
+
+      function priceTagVisual(origPrice, discText, caption) {
+        return '<div class="price-tag" role="img" aria-label="Tag harga ' + origPrice + ' dengan ' + discText + '">' +
+          '<span class="price-hole" aria-hidden="true"></span>' +
+          '<div class="price-info">' +
+            '<span class="price-orig">Harga Asal: <strong>' + origPrice + '</strong></span>' +
+            '<span class="price-disc">' + discText + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<span class="visual-caption">' + caption + '</span>';
+      }
+
+      var questions = [
+        // Q1-6: PEMAHAMAN PERATUSAN
+        {
+          topic: "Pemahaman Peratusan",
+          text: "Petak seratus di bawah mempunyai <span class='hl-amber'>42 petak</span> yang berlorek. Nyatakan peratusan bahagian yang berlorek itu.",
+          visual: svgHundredGrid(42, "42 petak berlorek daripada 100 petak sama besar"),
+          options: ["42%", "58%", "0.42%", "4.2%"],
+          correct: 0,
+          correctExp: "Peratus bermaksud 'per seratus', jadi 42 daripada 100 petak bersamaan 42/100 = 42%.",
+          wrongExps: [
+            "",
+            "Kamu mengira 58 petak yang tidak berlorek (100 − 42), bukan petak yang berlorek.",
+            "0.42 ialah bentuk perpuluhan; apabila ditulis dengan simbol %, nilainya ialah 42%, bukan 0.42%.",
+            "Kamu tersilap meletakkan titik perpuluhan pada nombor 42."
+          ]
+        },
+        {
+          topic: "Pemahaman Peratusan",
+          text: "Dalam petak seratus yang sama (<span class='hl-amber'>42 petak</span> berlorek), berapakah peratusan bahagian yang <span class='hl-cyan'>tidak berlorek</span>?",
+          visual: svgHundredGrid(42, "Jumlah semua petak = 100 (100%)"),
+          options: ["42%", "58%", "68%", "142%"],
+          correct: 1,
+          correctExp: "Keseluruhan petak ialah 100%. Tolak bahagian berlorek: 100% − 42% = 58%.",
+          wrongExps: [
+            "42% ialah bahagian yang berlorek, bukan bahagian yang tidak berlorek.",
+            "",
+            "Kamu tersilap menolak 100 − 42 sebagai 68 kerana terlupa mengurangkan puluh selepas meminjam.",
+            "Kamu menambah 100% + 42% bukannya menolak daripada 100%."
+          ]
+        },
+        {
+          topic: "Pecahan, Perpuluhan & Peratus",
+          text: "Lengkapkan rantaian penukaran berikut: <br>" + f(3, 5) + " = <span class='hl-amber'>0.6</span> = <span class='hl-cyan'>[ ? ]</span>",
+          visual: svgBarSegments(5, 3, "3 daripada 5 bahagian = 0.6 = ? %"),
+          options: ["6%", "35%", "60%", "0.6%"],
+          correct: 2,
+          correctExp: "Darabkan 0.6 dengan 100% (atau tukar 3/5 kepada 60/100) untuk mendapat 60%.",
+          wrongExps: [
+            "Kamu mendarab 0.6 dengan 10 sahaja, bukan 100%.",
+            "Kamu menggabungkan pengangka 3 dan penyebut 5 menjadi 35% tanpa menukar penyebut kepada 100.",
+            "",
+            "Kamu hanya menambah simbol % di belakang 0.6 tanpa mendarab dengan 100."
+          ]
+        },
+        {
+          topic: "Pemahaman Peratusan",
+          text: "Tukarkan <span class='hl-amber'>85%</span> kepada pecahan dalam <span class='hl-cyan'>bentuk termudah</span>.",
+          visual: "",
+          options: [f(85, 100), f(17, 20), f(8, 5), f(17, 25)],
+          correct: 1,
+          correctExp: "85% = 85/100. Bahagikan pengangka dan penyebut dengan 5: 85 ÷ 5 = 17 dan 100 ÷ 5 = 20.",
+          wrongExps: [
+            "85/100 betul nilainya tetapi belum dipermudahkan kepada bentuk termudah.",
+            "",
+            "Kamu memisahkan digit 8 dan 5 menjadi pengangka dan penyebut (8/5), padahal 85% kurang daripada 1.",
+            "100 ÷ 5 ialah 20, bukan 25."
+          ]
+        },
+        {
+          topic: "Pemahaman Peratusan",
+          text: "Tukarkan nombor perpuluhan <span class='hl-cyan'>0.08</span> kepada peratus.",
+          visual: "",
+          options: ["80%", "8%", "0.8%", "800%"],
+          correct: 1,
+          correctExp: "Darabkan 0.08 dengan 100% (gerakkan titik 2 langkah ke kanan): 0.08 × 100% = 8%.",
+          wrongExps: [
+            "80% ialah nilai bagi 0.8 (80/100), manakala 0.08 ialah 8/100 = 8%.",
+            "",
+            "Kamu hanya menggerakkan titik 1 langkah ke kanan (darab 10), bukan 2 langkah.",
+            "Kamu mendarab 0.08 dengan 10,000, bukan 100."
+          ]
+        },
+        {
+          topic: "Pemahaman Peratusan",
+          text: "Antara nilai berikut, yang manakah <span class='hl-amber'>paling besar</span>?",
+          visual: "",
+          options: ["68%", "0.7", f(3, 5), "65%"],
+          correct: 1,
+          correctExp: "Tukarkan semua kepada peratus: 68%, 0.7 = 70%, 3/5 = 60%, dan 65%. Maka 0.7 (70%) paling besar.",
+          wrongExps: [
+            "68% lebih kecil daripada 0.7 yang bersamaan 70%.",
+            "",
+            "3/5 bersamaan 60%, iaitu paling kecil antara keempat-empat pilihan.",
+            "65% lebih kecil daripada 68% dan 0.7 (70%)."
+          ]
+        },
+
+        // Q7-14: PENGIRAAN PERATUSAN
+        {
+          topic: "Pengiraan Peratusan",
+          text: "Berapakah nilai bagi <span class='hl-amber'>25%</span> daripada <span class='hl-cyan'>80</span>?",
+          visual: svgBarSegments(4, 1, "25% = 1/4 daripada keseluruhan 80"),
+          options: ["25", "20", "40", "16"],
+          correct: 1,
+          correctExp: "25% bersamaan 1/4. Bahagikan 80 dengan 4: 80 ÷ 4 = 20.",
+          wrongExps: [
+            "Kamu terus memilih nombor 25 daripada soalan tanpa mengira 25/100 × 80.",
+            "",
+            "40 ialah 50% (separuh) daripada 80, bukan 25%.",
+            "Kamu membahagi 80 dengan 5 (20%), bukan membahagi dengan 4 (25%)."
+          ]
+        },
+        {
+          topic: "Pengiraan Peratusan",
+          text: "Hitung <span class='hl-cyan'>40%</span> daripada <span class='hl-amber'>150</span>.",
+          visual: "",
+          options: ["40", "60", "90", "15"],
+          correct: 1,
+          correctExp: "40/100 × 150 = 4 × 15 = 60.",
+          wrongExps: [
+            "Kamu terus mengambil nilai 40% sebagai jawapan tanpa mendarab dengan 150.",
+            "",
+            "90 ialah baki 60% daripada 150 (150 − 60), bukan 40%.",
+            "15 ialah 10% daripada 150; kamu terlupa mendarab dengan 4 untuk mendapat 40%."
+          ]
+        },
+        {
+          topic: "Pengiraan Peratusan",
+          text: "Nyatakan <span class='hl-amber'>18</span> daripada <span class='hl-cyan'>60</span> dalam bentuk peratus.",
+          visual: "",
+          options: ["18%", "30%", "3%", "42%"],
+          correct: 1,
+          correctExp: "Tulis sebagai pecahan dan darab 100%: (18/60) × 100% = (3/10) × 100% = 30%.",
+          wrongExps: [
+            "Kamu terus meletakkan simbol % pada 18 tanpa membahagi dengan jumlah keseluruhan 60.",
+            "",
+            "Kamu terlupa mendarab 0.3 dengan 100% selepas membahagi 18 ÷ 60.",
+            "Kamu menolak 60 − 18 = 42 bukannya mencari peratusan."
+          ]
+        },
+        {
+          topic: "Diskaun & Wang",
+          text: "Sebuah beg berharga <span class='hl-cyan'>RM50</span> diberi <span class='hl-amber'>diskaun 20%</span>. Berapakah harga yang perlu dibayar selepas diskaun?",
+          visual: priceTagVisual("RM50", "Diskaun 20%", "Harga bayar = Harga Asal − Nilai Diskaun"),
+          options: ["RM10", "RM40", "RM30", "RM48"],
+          correct: 1,
+          correctExp: "Diskaun = 20% × RM50 = RM10. Harga yang perlu dibayar = RM50 − RM10 = RM40.",
+          wrongExps: [
+            "RM10 ialah jumlah potongan diskaun sahaja; kamu terlupa menolak RM10 daripada RM50.",
+            "",
+            "Kamu terus menolak RM50 − 20 = RM30 tanpa mengira 20% daripada RM50.",
+            "Kamu menolak RM2 sahaja daripada RM50, bukannya 20% daripada RM50."
+          ]
+        },
+        {
+          topic: "Peratusan Kenaikan",
+          text: "Harga sekotak susu ialah <span class='hl-cyan'>RM10</span>. Harganya <span class='hl-amber'>naik sebanyak 15%</span>. Berapakah harga baharu susu itu?",
+          visual: "",
+          options: ["RM1.50", "RM11.50", "RM8.50", "RM25.00"],
+          correct: 1,
+          correctExp: "Kenaikan = 15% × RM10 = RM1.50. Harga baharu = RM10 + RM1.50 = RM11.50.",
+          wrongExps: [
+            "RM1.50 ialah jumlah kenaikan sahaja; kamu perlu menambahnya kepada harga asal RM10.",
+            "",
+            "Kamu menolak RM1.50 (diskaun), sedangkan soalan menyatakan harga naik (operasi tambah).",
+            "Kamu menambah RM10 + RM15 tanpa mengira 15% daripada RM10."
+          ]
+        },
+        {
+          topic: "Peratusan Pengurangan",
+          text: "Jisim asal Ahmad ialah <span class='hl-cyan'>50 kg</span>. Selepas bersenam, jisimnya <span class='hl-amber'>berkurang sebanyak 10%</span>. Berapakah jisim baharu Ahmad?",
+          visual: "",
+          options: ["5 kg", "45 kg", "40 kg", "55 kg"],
+          correct: 1,
+          correctExp: "Pengurangan = 10% × 50 kg = 5 kg. Jisim baharu = 50 kg − 5 kg = 45 kg.",
+          wrongExps: [
+            "5 kg ialah jumlah jisim yang berkurang; kamu belum menolaknya daripada 50 kg.",
+            "",
+            "Kamu terus menolak 50 − 10 = 40 tanpa mengira 10% daripada 50 kg.",
+            "Kamu menambah 5 kg (50 + 5), padahal jisimnya berkurang."
+          ]
+        },
+        {
+          topic: "Simpanan & Faedah",
+          text: "Farah menyimpan <span class='hl-cyan'>RM200</span> di dalam bank dengan kadar faedah <span class='hl-amber'>3% setahun</span>. Berapakah jumlah wangnya selepas 1 tahun?",
+          visual: "",
+          options: ["RM6", "RM206", "RM203", "RM260"],
+          correct: 1,
+          correctExp: "Faedah 1 tahun = 3% × RM200 = RM6. Jumlah wang = RM200 + RM6 = RM206.",
+          wrongExps: [
+            "RM6 ialah nilai faedah sahaja; kamu terlupa menambahnya kepada simpanan asal RM200.",
+            "",
+            "Kamu hanya menambah RM3 (3% daripada RM100), sedangkan simpanan asal ialah RM200.",
+            "3% daripada RM200 ialah RM6, bukan RM60 (30%)."
+          ]
+        },
+        {
+          topic: "Pengiraan Peratusan",
+          text: "Hitung <span class='hl-amber'>75%</span> daripada <span class='hl-cyan'>120</span>.",
+          visual: svgBarSegments(4, 3, "75% = 3/4 daripada 120"),
+          options: ["30", "90", "75", "80"],
+          correct: 1,
+          correctExp: "75% = 3/4. Bahagi 120 ÷ 4 = 30, kemudian darab 3: 30 × 3 = 90.",
+          wrongExps: [
+            "30 ialah nilai bagi 25% (1/4) daripada 120; kamu terlupa mendarab dengan 3.",
+            "",
+            "Kamu terus mengambil nombor 75 tanpa mengira 75% daripada 120.",
+            "Kamu tersilap mengira 3/4 × 120 sebagai 80."
+          ]
+        },
+
+        // Q15-20: PENYELESAIAN MASALAH
+        {
+          topic: "Penyelesaian Masalah (Markah Ujian)",
+          text: "Dalam ujian Matematik, Nabil mendapat <span class='hl-amber'>34 markah</span> daripada <span class='hl-cyan'>40 markah</span> penuh. Berapakah peratusan markah Nabil?",
+          visual: "",
+          options: ["34%", "85%", "68%", "74%"],
+          correct: 1,
+          correctExp: "Peratusan markah = (34 / 40) × 100% = (17 / 20) × 100% = 85%.",
+          wrongExps: [
+            "Kamu terus meletakkan simbol % pada 34 tanpa membahagi dengan markah penuh 40.",
+            "",
+            "Kamu mendarab 34 × 2 = 68% (seolah-olah markah penuh ialah 50, bukan 40).",
+            "Kamu tersilap mengira (34/40) × 100%."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah (Kelas)",
+          text: "Terdapat <span class='hl-cyan'>30 orang murid</span> di dalam Kelas 6 Bestari. <span class='hl-amber'>60%</span> daripada mereka ialah murid perempuan. Berapakah bilangan murid perempuan di dalam kelas itu?",
+          visual: "",
+          options: ["12 orang", "18 orang", "20 orang", "6 orang"],
+          correct: 1,
+          correctExp: "Bilangan murid perempuan = 60% × 30 = (60 / 100) × 30 = 18 orang.",
+          wrongExps: [
+            "12 orang ialah bilangan murid lelaki (40% daripada 30), bukan murid perempuan.",
+            "",
+            "Kamu membahagi 60 ÷ 3 = 20 tanpa menggunakan rumus peratus yang betul.",
+            "6 orang ialah 20% daripada 30, bukan 60%."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah (Diskaun)",
+          text: "Harga asal sepasang kasut sekolah ialah <span class='hl-cyan'>RM80</span>. Semasa jualan murah, kedai memberi <span class='hl-amber'>potongan harga 15%</span>. Berapakah harga kasut itu sekarang?",
+          visual: priceTagVisual("RM80", "Potongan 15%", "Kira 15% daripada RM80, kemudian tolak"),
+          options: ["RM12", "RM68", "RM65", "RM72"],
+          correct: 1,
+          correctExp: "Potongan = 15% × RM80 = RM12. Harga selepas potongan = RM80 − RM12 = RM68.",
+          wrongExps: [
+            "RM12 ialah nilai potongan harga sahaja; kamu terlupa menolak RM12 daripada RM80.",
+            "",
+            "Kamu terus menolak RM80 − 15 = RM65 tanpa mengira 15% daripada RM80.",
+            "RM72 ialah harga selepas diskaun 10% (RM80 − RM8), bukan 15%."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah (Simpanan)",
+          text: "Aisyah menerima wang saku <span class='hl-cyan'>RM50</span> setiap bulan. Dia menyimpan <span class='hl-amber'>30%</span> daripada wang sakunya. Berapakah jumlah simpanan Aisyah dalam tempoh <span class='hl-cyan'>4 bulan</span>?",
+          visual: "",
+          options: ["RM15", "RM60", "RM120", "RM140"],
+          correct: 1,
+          correctExp: "Simpanan sebulan = 30% × RM50 = RM15. Simpanan 4 bulan = RM15 × 4 = RM60.",
+          wrongExps: [
+            "RM15 ialah simpanan untuk 1 bulan sahaja; kamu terlupa mendarab dengan 4 bulan.",
+            "",
+            "Kamu mengira 30% × RM400 atau tersilap mendarab RM15 × 8.",
+            "RM140 ialah baki wang yang dibelanjakan dalam 4 bulan (RM35 × 4), bukan yang disimpan."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah (2 Langkah)",
+          text: "Sebuah bakul mengandungi <span class='hl-cyan'>50 biji buah</span>. <span class='hl-amber'>40%</span> daripadanya ialah epal dan selebihnya ialah oren. Berapakah bilangan buah <span class='hl-cyan'>oren</span> di dalam bakul itu?",
+          visual: "",
+          options: ["20 biji", "30 biji", "10 biji", "40 biji"],
+          correct: 1,
+          correctExp: "Langkah 1: Peratus oren = 100% − 40% = 60%. Langkah 2: Bilangan oren = 60% × 50 = 30 biji.",
+          wrongExps: [
+            "20 biji ialah bilangan buah epal (40% × 50); soalan meminta bilangan buah oren.",
+            "",
+            "Kamu terus menolak 50 − 40 = 10 tanpa mengira 40% daripada 50.",
+            "40 ialah peratusan epal, bukan bilangan buah oren."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah (2 Langkah)",
+          text: "Encik Hafiz mempunyai <span class='hl-cyan'>RM120</span>. Dia membelanjakan <span class='hl-amber'>25%</span> untuk membeli buku dan <span class='hl-amber'>35%</span> untuk membeli makanan. Berapakah <span class='hl-cyan'>baki wang</span> Encik Hafiz sekarang?",
+          visual: "",
+          options: ["RM72", "RM48", "RM60", "RM90"],
+          correct: 1,
+          correctExp: "Langkah 1: Jumlah peratus belanja = 25% + 35% = 60%, maka baki ialah 40%. Langkah 2: Baki wang = 40% × RM120 = RM48.",
+          wrongExps: [
+            "RM72 ialah jumlah wang yang dibelanjakan (60% × RM120); kamu terlupa menolaknya daripada RM120.",
+            "",
+            "Kamu terus menolak 120 − 60 = RM60 tanpa mengira peratus daripada RM120.",
+            "RM90 ialah baki selepas membeli buku sahaja (75% × RM120), sebelum ditolak kos makanan."
+          ]
+        }
+      ];
+
+      var currentIndex = 0;
+      var score = 0;
+      var answered = false;
+      var wrongHistory = [];
+
+      var progressLabel = document.getElementById("progress-label");
+      var scoreLabel = document.getElementById("score-label");
+      var progressBar = document.getElementById("progress-bar");
+      var progressFill = document.getElementById("progress-fill");
+      var topicTag = document.getElementById("topic-tag");
+      var questionHeading = document.getElementById("question-heading");
+      var visualContainer = document.getElementById("visual-container");
+      var optionsContainer = document.getElementById("options-container");
+      var feedbackBox = document.getElementById("feedback-box");
+      var feedbackTitle = document.getElementById("feedback-title");
+      var feedbackText = document.getElementById("feedback-text");
+      var nextBtn = document.getElementById("next-btn");
+      var quizScreen = document.getElementById("quiz-screen");
+      var resultScreen = document.getElementById("result-screen");
+      var finalScore = document.getElementById("final-score");
+      var resultMessage = document.getElementById("result-message");
+      var reviewSection = document.getElementById("review-section");
+      var reviewList = document.getElementById("review-list");
+      var restartBtn = document.getElementById("restart-btn");
+
+      var letters = ["A", "B", "C", "D"];
+
+      function renderQuestion() {
+        answered = false;
+        var q = questions[currentIndex];
+        var num = currentIndex + 1;
+
+        progressLabel.textContent = "Soalan " + num + " / " + questions.length;
+        scoreLabel.textContent = "Markah: " + score;
+        progressBar.setAttribute("aria-valuenow", String(num));
+        progressFill.style.width = ((num / questions.length) * 100) + "%";
+
+        topicTag.textContent = q.topic;
+        questionHeading.innerHTML = num + ". " + q.text;
+
+        if (q.visual) {
+          visualContainer.innerHTML = q.visual;
+          visualContainer.classList.remove("hidden");
+        } else {
+          visualContainer.innerHTML = "";
+          visualContainer.classList.add("hidden");
+        }
+
+        feedbackBox.className = "feedback-box";
+        feedbackTitle.textContent = "";
+        feedbackText.textContent = "";
+        nextBtn.classList.add("hidden");
+        nextBtn.innerHTML = num === questions.length ? "Lihat Keputusan &rarr;" : "Seterusnya &rarr;";
+
+        optionsContainer.innerHTML = "";
+        for (var i = 0; i < q.options.length; i++) {
+          (function (idx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-btn";
+            btn.setAttribute("aria-label", "Pilihan " + letters[idx]);
+            btn.innerHTML =
+              '<span class="opt-left">' +
+                '<span class="opt-letter">' + letters[idx] + '</span>' +
+                '<span class="opt-value">' + q.options[idx] + '</span>' +
+              '</span>' +
+              '<span class="opt-status" aria-hidden="true"></span>';
+
+            btn.addEventListener("click", function () {
+              handleAnswer(idx);
+            });
+            optionsContainer.appendChild(btn);
+          })(i);
+        }
+      }
+
+      function handleAnswer(selectedIdx) {
+        if (answered) return;
+        answered = true;
+
+        var q = questions[currentIndex];
+        var buttons = optionsContainer.querySelectorAll(".option-btn");
+        var isCorrect = selectedIdx === q.correct;
+
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].disabled = true;
+          var statusSpan = buttons[i].querySelector(".opt-status");
+          if (i === q.correct) {
+            buttons[i].classList.add("is-correct");
+            statusSpan.textContent = "✓ Betul";
+          } else if (i === selectedIdx && !isCorrect) {
+            buttons[i].classList.add("is-wrong");
+            statusSpan.textContent = "✗ Salah";
+          }
+        }
+
+        if (isCorrect) {
+          score++;
+          scoreLabel.textContent = "Markah: " + score;
+          feedbackBox.className = "feedback-box show correct";
+          feedbackTitle.textContent = "✓ Betul!";
+          feedbackText.textContent = q.correctExp;
+        } else {
+          feedbackBox.className = "feedback-box show wrong";
+          feedbackTitle.textContent = "✗ Belum tepat";
+          feedbackText.textContent = q.wrongExps[selectedIdx] + " " + q.correctExp;
+          wrongHistory.push({
+            number: currentIndex + 1,
+            questionHtml: q.text,
+            userHtml: letters[selectedIdx] + ". " + q.options[selectedIdx],
+            correctHtml: letters[q.correct] + ". " + q.options[q.correct],
+            explanation: q.correctExp
+          });
+        }
+
+        nextBtn.classList.remove("hidden");
+        nextBtn.focus();
+      }
+
+      function showResults() {
+        quizScreen.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+
+        finalScore.textContent = score + " / " + questions.length;
+
+        var msg = "";
+        if (score >= 18) {
+          msg = "Cemerlang! Penguasaan peratusan kamu sangat mantap dan sedia untuk peperiksaan!";
+        } else if (score >= 14) {
+          msg = "Bagus sekali! Kamu sudah menguasai kebanyakan soalan peratusan. Teruskan berlatih untuk skor penuh!";
+        } else if (score >= 10) {
+          msg = "Usaha yang baik! Kamu semakin mahir. Ingat untuk sentiasa darab atau bahagi dengan 100 dengan teliti.";
+        } else {
+          msg = "Jangan putus asa! Ulang kaji konsep peratus bermaksud per seratus dan cuba jawab kuiz ini sekali lagi.";
+        }
+        resultMessage.textContent = msg;
+
+        reviewList.innerHTML = "";
+        if (wrongHistory.length === 0) {
+          reviewSection.classList.add("hidden");
+        } else {
+          reviewSection.classList.remove("hidden");
+          for (var i = 0; i < wrongHistory.length; i++) {
+            var item = wrongHistory[i];
+            var div = document.createElement("div");
+            div.className = "review-item";
+            div.innerHTML =
+              '<div class="review-q">Soalan ' + item.number + ': ' + item.questionHtml + '</div>' +
+              '<div class="review-user">✗ Jawapan kamu: ' + item.userHtml + '</div>' +
+              '<div class="review-ans">✓ Jawapan betul: ' + item.correctHtml + '</div>' +
+              '<div class="review-exp">' + item.explanation + '</div>';
+            reviewList.appendChild(div);
+          }
+        }
+        restartBtn.focus();
+      }
+
+      nextBtn.addEventListener("click", function () {
+        if (currentIndex < questions.length - 1) {
+          currentIndex++;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      });
+
+      restartBtn.addEventListener("click", function () {
+        currentIndex = 0;
+        score = 0;
+        wrongHistory = [];
+        resultScreen.classList.add("hidden");
+        quizScreen.classList.remove("hidden");
+        renderQuestion();
+      });
+
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>

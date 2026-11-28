@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latihan Perpuluhan KSSR (Tahun 5 & 6)</title>
+  <style>
+    :root {
+      --bg: #0f1220;
+      --surface: #181d33;
+      --surface-alt: #202744;
+      --border: #2f385c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --amber: #fbbf24;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --red: #fb7185;
+      --red-bg: rgba(251, 113, 133, 0.14);
+      --focus: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .app-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge-level {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .score-pill {
+      color: var(--amber);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 5%;
+      background: linear-gradient(90deg, var(--cyan), var(--amber));
+      transition: width 0.25s ease;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topic-tag {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .question-text {
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--text);
+      word-wrap: break-word;
+    }
+
+    .hl-cyan {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .hl-amber {
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 3px;
+      font-weight: 700;
+    }
+
+    .frac .num {
+      color: var(--amber);
+      padding: 0 4px 2px 4px;
+      border-bottom: 2px solid var(--text);
+      font-size: 0.92em;
+    }
+
+    .frac .den {
+      color: var(--cyan);
+      padding: 2px 4px 0 4px;
+      font-size: 0.92em;
+    }
+
+    .visual-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .visual-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .visual-caption {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* CSS Place Value Table */
+    .pv-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.82rem;
+    }
+
+    .pv-table th {
+      background: var(--surface-alt);
+      color: var(--cyan);
+      padding: 6px 2px;
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+
+    .pv-table td {
+      padding: 8px 2px;
+      border: 1px solid var(--border);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .pv-table td.pv-hi {
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--amber);
+    }
+
+    .pv-table td.pv-dot {
+      color: var(--cyan);
+      width: 16px;
+    }
+
+    /* Vertical alignment helper visual */
+    .align-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+      background: var(--surface);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      text-align: right;
+    }
+
+    .align-box .dot {
+      color: var(--cyan);
+    }
+
+    .align-box .pad {
+      color: var(--amber);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 440px) {
+      .options-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 56px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 1.02rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+    }
+
+    .option-btn:focus-visible,
+    .primary-btn:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .opt-letter {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .opt-value {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      word-break: break-word;
+    }
+
+    .opt-status {
+      font-size: 0.88rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .option-btn.is-correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+
+    .option-btn.is-correct .opt-letter {
+      background: var(--green);
+      color: #06281e;
+      border-color: var(--green);
+    }
+
+    .option-btn.is-wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+    }
+
+    .option-btn.is-wrong .opt-letter {
+      background: var(--red);
+      color: #2b060d;
+      border-color: var(--red);
+    }
+
+    .feedback-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .feedback-box.show {
+      display: flex;
+    }
+
+    .feedback-box.correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+
+    .feedback-box.wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+    }
+
+    .feedback-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-box.correct .feedback-title {
+      color: var(--green);
+    }
+
+    .feedback-box.wrong .feedback-title {
+      color: var(--red);
+    }
+
+    .feedback-text {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--cyan);
+      color: #07131a;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary-btn:hover {
+      background: #38e1fa;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .result-hero {
+      text-align: center;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-score {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1.1;
+    }
+
+    .result-band {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .result-msg {
+      font-size: 0.96rem;
+      color: var(--text);
+      max-width: 44ch;
+    }
+
+    .review-heading {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--amber);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .review-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92rem;
+    }
+
+    .review-q {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .review-ans {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .review-user {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .review-exp {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Kuiz Perpuluhan Matematik Tahun 5 dan 6">
+    <header class="header">
+      <div class="title-row">
+        <h1 class="app-title">Latihan Perpuluhan KSSR</h1>
+        <span class="badge-level">Tahun 5 &amp; 6</span>
+      </div>
+      <div class="stats-row">
+        <span id="progress-label" aria-live="polite">Soalan 1 / 20</span>
+        <span id="score-label" class="score-pill" aria-live="polite">Markah: 0</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1" id="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </header>
+
+    <!-- Quiz Screen -->
+    <section class="card" id="quiz-screen" aria-labelledby="question-heading">
+      <span class="topic-tag" id="topic-tag">Pemahaman Perpuluhan</span>
+
+      <div class="question-text" id="question-heading"></div>
+
+      <div class="visual-box hidden" id="visual-container"></div>
+
+      <div class="options-grid" id="options-container" role="group" aria-label="Pilihan jawapan"></div>
+
+      <div class="feedback-box" id="feedback-box" role="status" aria-live="polite">
+        <div class="feedback-title" id="feedback-title"></div>
+        <p class="feedback-text" id="feedback-text"></p>
+      </div>
+
+      <button type="button" class="primary-btn hidden" id="next-btn">Seterusnya &rarr;</button>
+    </section>
+
+    <!-- Results Screen -->
+    <section class="card hidden" id="result-screen" aria-labelledby="result-heading">
+      <div class="result-hero">
+        <h2 id="result-heading" class="result-band">Keputusan Kuiz</h2>
+        <div class="result-score" id="final-score">0 / 20</div>
+        <p class="result-msg" id="result-message"></p>
+      </div>
+
+      <div id="review-section">
+        <h3 class="review-heading" id="review-heading">Semakan Soalan yang Salah</h3>
+        <div class="review-list" id="review-list"></div>
+      </div>
+
+      <button type="button" class="primary-btn" id="restart-btn">&#8635; Cuba Lagi</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      function f(n, d) {
+        return '<span class="frac" aria-label="' + n + ' per ' + d + '">' +
+          '<span class="num">' + n + '</span>' +
+          '<span class="den">' + d + '</span>' +
+          '</span>';
+      }
+
+      function svgHundredGrid(shadedCount, label) {
+        var size = 160;
+        var cell = size / 10;
+        var rects = "";
+        for (var r = 0; r < 10; r++) {
+          for (var c = 0; c < 10; c++) {
+            var idx = c * 10 + r;
+            var fill = idx < shadedCount ? "#fbbf24" : "#181d33";
+            rects += '<rect x="' + (c * cell) + '" y="' + (r * cell) + '" width="' + cell + '" height="' + cell + '" fill="' + fill + '" stroke="#22d3ee" stroke-width="1"/>';
+          }
+        }
+        return '<svg viewBox="0 0 ' + size + ' ' + size + '" width="150" height="150" role="img" aria-label="' + label + '">' + rects + '</svg>' +
+          '<span class="visual-caption">' + label + '</span>';
+      }
+
+      function placeValueVisual() {
+        return '<table class="pv-table" aria-label="Carta nilai tempat bagi 4.728">' +
+          '<thead><tr><th>Sa</th><th>.</th><th>Persepuluh</th><th>Perseratus</th><th>Perseribu</th></tr></thead>' +
+          '<tbody><tr><td>4</td><td class="pv-dot">.</td><td>7</td><td>2</td><td class="pv-hi">8</td></tr></tbody>' +
+          '</table>' +
+          '<span class="visual-caption">Carta nilai tempat bagi nombor 4.728</span>';
+      }
+
+      function svgCompareNumberLine() {
+        var w = 290, h = 64, x0 = 20, x1 = 270, y = 34;
+        var step = (x1 - x0) / 10;
+        var out = '<line x1="' + x0 + '" y1="' + y + '" x2="' + x1 + '" y2="' + y + '" stroke="#22d3ee" stroke-width="3"/>';
+        for (var i = 0; i <= 10; i++) {
+          var x = x0 + i * step;
+          out += '<line x1="' + x + '" y1="' + (y - 7) + '" x2="' + x + '" y2="' + (y + 7) + '" stroke="#f1f5f9" stroke-width="1.8"/>';
+          if (i === 0 || i === 5 || i === 10) {
+            var txt = i === 0 ? "0" : (i === 5 ? "0.50" : "1.0");
+            out += '<text x="' + x + '" y="' + (y + 22) + '" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">' + txt + '</text>';
+          }
+        }
+        var x45 = x0 + 4.5 * step;
+        var x50 = x0 + 5.0 * step;
+        out += '<circle cx="' + x45 + '" cy="' + y + '" r="5" fill="#fb7185"/>';
+        out += '<text x="' + (x45 - 6) + '" y="' + (y - 12) + '" fill="#fb7185" font-size="11" font-weight="bold" text-anchor="end">0.45</text>';
+        out += '<circle cx="' + x50 + '" cy="' + y + '" r="5.5" fill="#fbbf24"/>';
+        out += '<text x="' + (x50 + 6) + '" y="' + (y - 12) + '" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="start">0.5 (0.50)</text>';
+        return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="290" height="64" role="img" aria-label="Garis nombor menunjukkan 0.45 di sebelah kiri 0.50">' + out + '</svg>' +
+          '<span class="visual-caption">Padankan tempat perpuluhan: 0.5 = 0.50</span>';
+      }
+
+      function svgRoundingLine() {
+        var w = 290, h = 64, x0 = 25, x1 = 265, y = 34;
+        var step = (x1 - x0) / 10;
+        var out = '<line x1="' + x0 + '" y1="' + y + '" x2="' + x1 + '" y2="' + y + '" stroke="#22d3ee" stroke-width="3"/>';
+        for (var i = 0; i <= 10; i++) {
+          var x = x0 + i * step;
+          out += '<line x1="' + x + '" y1="' + (y - 6) + '" x2="' + x + '" y2="' + (y + 6) + '" stroke="#f1f5f9" stroke-width="1.6"/>';
+          if (i === 0 || i === 5 || i === 10) {
+            var lbl = i === 0 ? "3.60" : (i === 5 ? "3.65" : "3.70");
+            out += '<text x="' + x + '" y="' + (y + 22) + '" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">' + lbl + '</text>';
+          }
+        }
+        var x68 = x0 + 8 * step;
+        out += '<circle cx="' + x68 + '" cy="' + y + '" r="5.5" fill="#fbbf24"/>';
+        out += '<text x="' + x68 + '" y="' + (y - 12) + '" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">3.68</text>';
+        return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="290" height="64" role="img" aria-label="Garis nombor 3.60 hingga 3.70 menunjukkan 3.68 lebih hampir kepada 3.70">' + out + '</svg>' +
+          '<span class="visual-caption">3.68 berada lebih dekat dengan 3.70 berbanding 3.60</span>';
+      }
+
+      function decimalAlignVisual() {
+        return '<div class="align-box" aria-label="Susunan titik perpuluhan 0.30 tambah 0.25">' +
+          '<div>&nbsp;&nbsp;0<span class="dot">.</span>3<span class="pad">0</span></div>' +
+          '<div>+ 0<span class="dot">.</span>25</div>' +
+          '<div style="border-top:2px solid #22d3ee;margin-top:2px;padding-top:2px;color:#fbbf24;">&nbsp;&nbsp;0<span class="dot">.</span>55</div>' +
+          '</div>' +
+          '<span class="visual-caption">Titik perpuluhan mesti sebaris (0.3 = 0.30)</span>';
+      }
+
+      var questions = [
+        // Q1-6: PEMAHAMAN PERPULUHAN
+        {
+          topic: "Pemahaman Perpuluhan",
+          text: "Apakah nilai tempat bagi digit <span class='hl-amber'>8</span> dalam nombor <span class='hl-cyan'>4.728</span>?",
+          visual: placeValueVisual(),
+          options: ["Persepuluh", "Perseratus", "Perseribu", "Sa"],
+          correct: 2,
+          correctExp: "Digit pertama selepas titik ialah persepuluh (7), kedua perseratus (2), dan ketiga ialah perseribu (8).",
+          wrongExps: [
+            "Persepuluh ialah nilai tempat bagi digit 7 (tempat pertama selepas titik perpuluhan).",
+            "Perseratus ialah nilai tempat bagi digit 2 (tempat kedua selepas titik perpuluhan).",
+            "",
+            "Sa ialah nilai tempat bagi digit 4 di sebelah kiri titik perpuluhan."
+          ]
+        },
+        {
+          topic: "Pemahaman Perpuluhan",
+          text: "<span class='hl-cyan'>0.5</span> atau <span class='hl-amber'>0.45</span>, yang manakah lebih besar?",
+          visual: svgCompareNumberLine(),
+          options: ["0.45", "0.5", "Kedua-duanya sama nilai", "Tidak boleh dibandingkan"],
+          correct: 1,
+          correctExp: "Tulis 0.5 sebagai 0.50. Membandingkan digit persepuluh, 5 lebih besar daripada 4, maka 0.5 lebih besar daripada 0.45.",
+          wrongExps: [
+            "Kamu menganggap 45 lebih besar daripada 5 kerana bilangan digit lebih banyak, tanpa menyamakan tempat perpuluhan (0.50 berbanding 0.45).",
+            "",
+            "0.5 bersamaan 0.50 (50 perseratus), bukannya 0.45 (45 perseratus).",
+            "Semua nombor perpuluhan boleh dibandingkan dengan menyamakan bilangan tempat perpuluhannya."
+          ]
+        },
+        {
+          topic: "Pemahaman Perpuluhan",
+          text: "Susun perpuluhan berikut mengikut tertib <span class='hl-cyan'>menaik</span> (kecil ke besar): <br>0.62, &nbsp;0.605, &nbsp;0.65, &nbsp;0.6",
+          visual: "",
+          options: [
+            "0.6, 0.65, 0.62, 0.605",
+            "0.605, 0.62, 0.65, 0.6",
+            "0.6, 0.605, 0.62, 0.65",
+            "0.65, 0.62, 0.605, 0.6"
+          ],
+          correct: 2,
+          correctExp: "Samakan kepada tiga tempat perpuluhan: 0.600, 0.605, 0.620, 0.650. Susunan dari paling kecil ialah 0.6, 0.605, 0.62, 0.65.",
+          wrongExps: [
+            "Kamu menyusun berdasarkan nombor bulat di belakang titik (6, 65, 62, 605) tanpa menyamakan nilai tempat.",
+            "Kamu meletakkan 0.6 di hujung kerana menyangka 1 digit paling besar, sedangkan 0.6 = 0.600.",
+            "",
+            "Ini ialah susunan tertib menurun (besar ke kecil), bukan tertib menaik."
+          ]
+        },
+        {
+          topic: "Pemahaman Perpuluhan & Pecahan",
+          text: "Petak seratus di bawah mempunyai 35 petak berlorek. Nyatakan bahagian berlorek itu dalam <span class='hl-amber'>perpuluhan</span> dan <span class='hl-cyan'>peratus</span>.",
+          visual: svgHundredGrid(35, "35 daripada 100 petak kecil berlorek"),
+          options: ["3.5 dan 35%", "0.35 dan 35%", "0.035 dan 3.5%", "0.35 dan 3.5%"],
+          correct: 1,
+          correctExp: "35 daripada 100 bersamaan pecahan 35/100, iaitu 0.35 dalam perpuluhan dan 35% dalam peratus.",
+          wrongExps: [
+            "3.5 bersamaan 350/100 (tiga petak seratus penuh dan separuh), bukan 35 petak.",
+            "",
+            "0.035 ialah 35/1000, bukan 35/100.",
+            "0.35 betul untuk perpuluhan, tetapi 35/100 ialah 35%, bukan 3.5%."
+          ]
+        },
+        {
+          topic: "Pemahaman Perpuluhan & Pecahan",
+          text: "Tukarkan pecahan " + f(3, 4) + " kepada nombor perpuluhan.",
+          visual: "",
+          options: ["0.34", "0.75", "0.25", "3.4"],
+          correct: 1,
+          correctExp: "Darab pengangka dan penyebut dengan 25 untuk mendapat perseratus: 3/4 = 75/100 = 0.75.",
+          wrongExps: [
+            "Kamu menggabungkan pengangka 3 dan penyebut 4 terus menjadi 0.34 tanpa membahagi 3 ÷ 4.",
+            "",
+            "0.25 ialah nilai bagi 1/4, bukan 3/4.",
+            "Kamu meletakkan titik perpuluhan di antara 3 dan 4 tanpa melakukan operasi bahagi."
+          ]
+        },
+        {
+          topic: "Pemahaman Perpuluhan",
+          text: "Bundarkan <span class='hl-amber'>3.68</span> kepada <span class='hl-cyan'>satu tempat perpuluhan</span>.",
+          visual: svgRoundingLine(),
+          options: ["3.6", "3.7", "4.0", "3.60"],
+          correct: 1,
+          correctExp: "Lihat digit kedua selepas titik iaitu 8 (lebih daripada 5), jadi tambah 1 pada digit 6 menjadi 3.7.",
+          wrongExps: [
+            "Kamu terus membuang digit 8 tanpa membundarkan digit 6 ke atas.",
+            "",
+            "Kamu membundarkan kepada nombor bulat terdekat (sa), bukan satu tempat perpuluhan.",
+            "3.60 mempunyai dua tempat perpuluhan dan tidak dibundarkan ke atas."
+          ]
+        },
+
+        // Q7-14: PENGIRAAN PERPULUHAN
+        {
+          topic: "Pengiraan Perpuluhan",
+          text: "Hitung <span class='hl-amber'>0.3 + 0.25</span> =",
+          visual: decimalAlignVisual(),
+          options: ["0.28", "0.55", "5.5", "0.325"],
+          correct: 1,
+          correctExp: "Selarikan titik perpuluhan dengan menulis 0.3 sebagai 0.30, kemudian 0.30 + 0.25 = 0.55.",
+          wrongExps: [
+            "Kamu tidak menyelarikan titik perpuluhan (menambah 3 + 25 = 28), sedangkan 0.3 bermaksud 0.30.",
+            "",
+            "Kamu tersilap meletakkan titik perpuluhan selepas digit 5.",
+            "Kamu menggabungkan digit 3 dan 25 di belakang titik tanpa menambahnya."
+          ]
+        },
+        {
+          topic: "Pengiraan Perpuluhan",
+          text: "Hitung <span class='hl-cyan'>5.4 − 1.85</span> =",
+          visual: "",
+          options: ["4.45", "3.55", "3.65", "4.55"],
+          correct: 1,
+          correctExp: "Tulis 5.4 sebagai 5.40. Pinjam 1 dari 4 menjadi 10 − 5 = 5, kemudian 5.3 − 1.8 = 3.5, jawapannya 3.55.",
+          wrongExps: [
+            "Kamu menolak secara terbalik (5 − 0 = 5 dan 8 − 4 = 4) tanpa mengumpul semula.",
+            "",
+            "Kamu terlupa mengurangkan digit 4 kepada 3 selepas meminjam 1 kepada tempat perseratus.",
+            "Kamu terlupa mengurangkan digit 5 kepada 4 selepas meminjam 1 kepada tempat persepuluh."
+          ]
+        },
+        {
+          topic: "Pengiraan Perpuluhan",
+          text: "Hitung <span class='hl-amber'>2.4 × 6</span> =",
+          visual: "",
+          options: ["144", "14.4", "1.44", "12.4"],
+          correct: 1,
+          correctExp: "Darab 24 × 6 = 144. Oleh sebab 2.4 ada satu tempat perpuluhan, letakkan titik untuk mendapat 14.4.",
+          wrongExps: [
+            "Kamu terlupa meletakkan semula satu tempat perpuluhan selepas mendarab 24 × 6.",
+            "",
+            "Kamu menggerakkan titik dua tempat ke kiri, padahal 2.4 hanya ada satu tempat perpuluhan.",
+            "Kamu hanya mendarab 2 × 6 = 12 dan mengekalkan .4 di belakang."
+          ]
+        },
+        {
+          topic: "Pengiraan Perpuluhan",
+          text: "Hitung <span class='hl-cyan'>3.48 × 100</span> =",
+          visual: "",
+          options: ["34.8", "348", "0.0348", "3480"],
+          correct: 1,
+          correctExp: "Mendarab dengan 100 menggerakkan titik perpuluhan 2 langkah ke kanan: 3.48 menjadi 348.",
+          wrongExps: [
+            "Kamu hanya menggerakkan titik 1 langkah ke kanan (seperti darab 10), bukan 2 langkah.",
+            "",
+            "Kamu menggerakkan titik ke kiri (operasi bahagi), bukan ke kanan (operasi darab).",
+            "Kamu menggerakkan titik 3 langkah ke kanan (seperti darab 1000)."
+          ]
+        },
+        {
+          topic: "Pengiraan Perpuluhan",
+          text: "Hitung <span class='hl-amber'>42.5 ÷ 1000</span> =",
+          visual: "",
+          options: ["0.425", "0.0425", "4.25", "42500"],
+          correct: 1,
+          correctExp: "Membahagi dengan 1000 menggerakkan titik perpuluhan 3 langkah ke kiri, menambah sifar di hadapan menjadi 0.0425.",
+          wrongExps: [
+            "Kamu hanya menggerakkan titik 2 langkah ke kiri (bahagi 100), bukan 3 langkah.",
+            "",
+            "Kamu hanya menggerakkan titik 1 langkah ke kiri (bahagi 10).",
+            "Kamu menggerakkan titik ke kanan (darab 1000), bukan ke kiri."
+          ]
+        },
+        {
+          topic: "Pengiraan Perpuluhan",
+          text: "Hitung <span class='hl-cyan'>9.36 ÷ 4</span> =",
+          visual: "",
+          options: ["2.34", "2.09", "23.4", "2.4"],
+          correct: 0,
+          correctExp: "Bahagi mengikut nilai tempat: 9 ÷ 4 = 2 baki 1; 13 ÷ 4 = 3 baki 1; 16 ÷ 4 = 4. Jawapannya 2.34.",
+          wrongExps: [
+            "",
+            "Kamu terus membahagi 36 ÷ 4 = 9 tanpa membawa baki 1 daripada 9 ÷ 4 kepada digit 3.",
+            "Kamu tersilap meletakkan titik perpuluhan selepas digit 3.",
+            "Kamu mengabaikan digit 3 di tempat persepuluh."
+          ]
+        },
+        {
+          topic: "Pengiraan Wang (RM & Sen)",
+          text: "Hitung <span class='hl-amber'>RM12.50 + RM4.85 − RM3.20</span> =",
+          visual: "",
+          options: ["RM13.15", "RM14.15", "RM17.35", "RM14.55"],
+          correct: 1,
+          correctExp: "Tambah dahulu: RM12.50 + RM4.85 = RM17.35. Kemudian tolak: RM17.35 − RM3.20 = RM14.15.",
+          wrongExps: [
+            "Kamu tersilap menolak bahagian ringgit: RM17 − RM3 ialah RM14, bukan RM13.",
+            "",
+            "RM17.35 ialah hasil tambah dua nilai pertama sahaja; kamu terlupa menolak RM3.20.",
+            "Kamu menambah 20 sen kepada 35 sen (menjadi 55 sen) bukannya menolak 20 sen."
+          ]
+        },
+        {
+          topic: "Perpuluhan, Pecahan & Peratus",
+          text: "Antara berikut, yang manakah <span class='hl-cyan'>tidak sama</span> nilainya dengan <span class='hl-amber'>0.2</span>?",
+          visual: "",
+          options: [f(1, 5), "20%", f(2, 10), "2%"],
+          correct: 3,
+          correctExp: "0.2 = 2/10 = 1/5 = 20%. Nilai 2% bersamaan 0.02, bukan 0.2.",
+          wrongExps: [
+            "1/5 bersamaan 2/10 = 0.2, jadi nilainya sama.",
+            "20% bermaksud 20/100 = 0.20 = 0.2, jadi nilainya sama.",
+            "2/10 dalam bentuk perpuluhan ialah 0.2, jadi nilainya sama.",
+            ""
+          ]
+        },
+
+        // Q15-20: PENYELESAIAN MASALAH
+        {
+          topic: "Penyelesaian Masalah (Jisim & Wang)",
+          text: "Harga 1 kg ikan kembung ialah <span class='hl-amber'>RM14.50</span>. Puan Zaiton membeli <span class='hl-cyan'>3 kg</span> ikan itu. Berapakah jumlah yang perlu dibayar?",
+          visual: "",
+          options: ["RM42.50", "RM43.50", "RM44.50", "RM17.50"],
+          correct: 1,
+          correctExp: "Darab harga sekilogram dengan 3: RM14.50 × 3 = RM43.50.",
+          wrongExps: [
+            "Kamu mendarab RM14 × 3 = RM42 tetapi terlupa menambah RM0.50 × 3 = RM1.50.",
+            "",
+            "Kamu tersilap menambah RM2.50 kepada RM42 semasa mengumpul semula sen.",
+            "Kamu menambah RM14.50 + 3 bukannya mendarab."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah (Jarak)",
+          text: "Jarak dari rumah Danish ke sekolah ialah <span class='hl-cyan'>2.45 km</span>. Jarak dari sekolah ke perpustakaan pula ialah <span class='hl-amber'>1.8 km</span>. Berapakah jumlah jarak perjalanan Danish dari rumah ke perpustakaan melalui sekolah?",
+          visual: "",
+          options: ["2.63 km", "4.25 km", "3.25 km", "4.13 km"],
+          correct: 1,
+          correctExp: "Selarikan titik perpuluhan: 2.45 km + 1.80 km = 4.25 km.",
+          wrongExps: [
+            "Kamu tidak menyelarikan titik perpuluhan (menambah 45 + 18 = 63), padahal 1.8 km = 1.80 km.",
+            "",
+            "Kamu terlupa menambah 1 yang dikumpul semula daripada 4 + 8 = 12.",
+            "Kamu tersilap mengira 0.45 + 0.80 sebagai 1.13."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah (Panjang)",
+          text: "Seutas reben sepanjang <span class='hl-amber'>7.5 m</span> dipotong kepada <span class='hl-cyan'>5 bahagian</span> yang sama panjang. Berapakah panjang, dalam m, setiap bahagian reben itu?",
+          visual: "",
+          options: ["1.1 m", "1.5 m", "15 m", "37.5 m"],
+          correct: 1,
+          correctExp: "Bahagikan jumlah panjang dengan 5: 7.5 m ÷ 5 = 1.5 m.",
+          wrongExps: [
+            "Selepas 7 ÷ 5 = 1 baki 2, baki 2 menjadi 25 persepuluh (25 ÷ 5 = 5), bukan 1.",
+            "",
+            "Kamu terlupa meletakkan titik perpuluhan selepas membahagi 75 ÷ 5.",
+            "Kamu mendarab 7.5 × 5 = 37.5 m bukannya membahagi."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah (Wang)",
+          text: "Amir membayar menggunakan sekeping wang kertas <span class='hl-cyan'>RM50</span> untuk membeli beg sekolah berharga <span class='hl-amber'>RM36.75</span>. Berapakah baki wangnya?",
+          visual: "",
+          options: ["RM14.25", "RM13.25", "RM14.75", "RM23.25"],
+          correct: 1,
+          correctExp: "Tulis RM50 sebagai RM50.00. Tolak RM50.00 − RM36.75 = RM13.25.",
+          wrongExps: [
+            "Kamu menolak RM50 − RM36 = RM14 tanpa mengurangkan RM1 yang dipinjam untuk menolak 75 sen.",
+            "",
+            "Kamu menolak 100 sen − 75 sen menjadi 75 sen, bukan 25 sen.",
+            "Kamu tersilap menolak puluh: 40 − 30 = 10, bukan 20."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah (2 Langkah)",
+          text: "Ibu membeli <span class='hl-cyan'>2 botol</span> jus oren berharga <span class='hl-amber'>RM6.80</span> sebotol dan sebungkus roti berharga <span class='hl-amber'>RM4.50</span>. Berapakah jumlah wang yang dibelanjakan oleh ibu?",
+          visual: "",
+          options: ["RM11.30", "RM18.10", "RM17.10", "RM22.60"],
+          correct: 1,
+          correctExp: "Langkah 1: 2 botol jus = 2 × RM6.80 = RM13.60. Langkah 2: Jumlah = RM13.60 + RM4.50 = RM18.10.",
+          wrongExps: [
+            "Kamu hanya menambah harga 1 botol jus (RM6.80 + RM4.50 = RM11.30) dan terlupa mendarab 2.",
+            "",
+            "Kamu terlupa menambah RM1 yang dikumpul semula daripada 60 sen + 50 sen = RM1.10.",
+            "Kamu mendarab kedua-dua barang dengan 2 (RM13.60 + RM9.00), padahal roti hanya sebungkus."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah (2 Langkah)",
+          text: "Sebatang kayu panjangnya <span class='hl-cyan'>4.2 m</span>. Ayah memotong <span class='hl-amber'>1.5 m</span> daripadanya, dan baki kayu itu dipotong pula kepada <span class='hl-cyan'>3 bahagian</span> sama panjang. Berapakah panjang setiap bahagian yang dipotong itu?",
+          visual: "",
+          options: ["0.9 m", "1.4 m", "1.9 m", "2.7 m"],
+          correct: 0,
+          correctExp: "Langkah 1: Baki kayu = 4.2 m − 1.5 m = 2.7 m. Langkah 2: Panjang setiap bahagian = 2.7 m ÷ 3 = 0.9 m.",
+          wrongExps: [
+            "",
+            "Kamu membahagi panjang asal 4.2 m ÷ 3 = 1.4 m tanpa menolak 1.5 m yang dipotong dahulu.",
+            "Kamu tersilap menolak 4.2 − 1.5 menjadi 3.7 (3.7 tidak tepat dibahagi 3) atau tersilap menambah.",
+            "2.7 m ialah baki kayu selepas dipotong 1.5 m; kamu belum membahagikannya kepada 3 bahagian."
+          ]
+        }
+      ];
+
+      var currentIndex = 0;
+      var score = 0;
+      var answered = false;
+      var wrongHistory = [];
+
+      var progressLabel = document.getElementById("progress-label");
+      var scoreLabel = document.getElementById("score-label");
+      var progressBar = document.getElementById("progress-bar");
+      var progressFill = document.getElementById("progress-fill");
+      var topicTag = document.getElementById("topic-tag");
+      var questionHeading = document.getElementById("question-heading");
+      var visualContainer = document.getElementById("visual-container");
+      var optionsContainer = document.getElementById("options-container");
+      var feedbackBox = document.getElementById("feedback-box");
+      var feedbackTitle = document.getElementById("feedback-title");
+      var feedbackText = document.getElementById("feedback-text");
+      var nextBtn = document.getElementById("next-btn");
+      var quizScreen = document.getElementById("quiz-screen");
+      var resultScreen = document.getElementById("result-screen");
+      var finalScore = document.getElementById("final-score");
+      var resultMessage = document.getElementById("result-message");
+      var reviewSection = document.getElementById("review-section");
+      var reviewList = document.getElementById("review-list");
+      var restartBtn = document.getElementById("restart-btn");
+
+      var letters = ["A", "B", "C", "D"];
+
+      function renderQuestion() {
+        answered = false;
+        var q = questions[currentIndex];
+        var num = currentIndex + 1;
+
+        progressLabel.textContent = "Soalan " + num + " / " + questions.length;
+        scoreLabel.textContent = "Markah: " + score;
+        progressBar.setAttribute("aria-valuenow", String(num));
+        progressFill.style.width = ((num / questions.length) * 100) + "%";
+
+        topicTag.textContent = q.topic;
+        questionHeading.innerHTML = num + ". " + q.text;
+
+        if (q.visual) {
+          visualContainer.innerHTML = q.visual;
+          visualContainer.classList.remove("hidden");
+        } else {
+          visualContainer.innerHTML = "";
+          visualContainer.classList.add("hidden");
+        }
+
+        feedbackBox.className = "feedback-box";
+        feedbackTitle.textContent = "";
+        feedbackText.textContent = "";
+        nextBtn.classList.add("hidden");
+        nextBtn.innerHTML = num === questions.length ? "Lihat Keputusan &rarr;" : "Seterusnya &rarr;";
+
+        optionsContainer.innerHTML = "";
+        for (var i = 0; i < q.options.length; i++) {
+          (function (idx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-btn";
+            btn.setAttribute("aria-label", "Pilihan " + letters[idx]);
+            btn.innerHTML =
+              '<span class="opt-left">' +
+                '<span class="opt-letter">' + letters[idx] + '</span>' +
+                '<span class="opt-value">' + q.options[idx] + '</span>' +
+              '</span>' +
+              '<span class="opt-status" aria-hidden="true"></span>';
+
+            btn.addEventListener("click", function () {
+              handleAnswer(idx);
+            });
+            optionsContainer.appendChild(btn);
+          })(i);
+        }
+      }
+
+      function handleAnswer(selectedIdx) {
+        if (answered) return;
+        answered = true;
+
+        var q = questions[currentIndex];
+        var buttons = optionsContainer.querySelectorAll(".option-btn");
+        var isCorrect = selectedIdx === q.correct;
+
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].disabled = true;
+          var statusSpan = buttons[i].querySelector(".opt-status");
+          if (i === q.correct) {
+            buttons[i].classList.add("is-correct");
+            statusSpan.textContent = "✓ Betul";
+          } else if (i === selectedIdx && !isCorrect) {
+            buttons[i].classList.add("is-wrong");
+            statusSpan.textContent = "✗ Salah";
+          }
+        }
+
+        if (isCorrect) {
+          score++;
+          scoreLabel.textContent = "Markah: " + score;
+          feedbackBox.className = "feedback-box show correct";
+          feedbackTitle.textContent = "✓ Betul!";
+          feedbackText.textContent = q.correctExp;
+        } else {
+          feedbackBox.className = "feedback-box show wrong";
+          feedbackTitle.textContent = "✗ Belum tepat";
+          feedbackText.textContent = q.wrongExps[selectedIdx] + " " + q.correctExp;
+          wrongHistory.push({
+            number: currentIndex + 1,
+            questionHtml: q.text,
+            userHtml: letters[selectedIdx] + ". " + q.options[selectedIdx],
+            correctHtml: letters[q.correct] + ". " + q.options[q.correct],
+            explanation: q.correctExp
+          });
+        }
+
+        nextBtn.classList.remove("hidden");
+        nextBtn.focus();
+      }
+
+      function showResults() {
+        quizScreen.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+
+        finalScore.textContent = score + " / " + questions.length;
+
+        var msg = "";
+        if (score >= 18) {
+          msg = "Cemerlang! Penguasaan perpuluhan kamu sangat hebat dan tepat!";
+        } else if (score >= 14) {
+          msg = "Bagus sekali! Kamu sudah faham kebanyakan kemahiran perpuluhan. Teruskan usaha untuk skor penuh!";
+        } else if (score >= 10) {
+          msg = "Usaha yang baik! Kamu semakin mahir. Pastikan titik perpuluhan sentiasa sebaris semasa mengira.";
+        } else {
+          msg = "Jangan putus asa! Ulang kaji semula nilai tempat dan kedudukan titik perpuluhan, kemudian cuba lagi.";
+        }
+        resultMessage.textContent = msg;
+
+        reviewList.innerHTML = "";
+        if (wrongHistory.length === 0) {
+          reviewSection.classList.add("hidden");
+        } else {
+          reviewSection.classList.remove("hidden");
+          for (var i = 0; i < wrongHistory.length; i++) {
+            var item = wrongHistory[i];
+            var div = document.createElement("div");
+            div.className = "review-item";
+            div.innerHTML =
+              '<div class="review-q">Soalan ' + item.number + ': ' + item.questionHtml + '</div>' +
+              '<div class="review-user">✗ Jawapan kamu: ' + item.userHtml + '</div>' +
+              '<div class="review-ans">✓ Jawapan betul: ' + item.correctHtml + '</div>' +
+              '<div class="review-exp">' + item.explanation + '</div>';
+            reviewList.appendChild(div);
+          }
+        }
+        restartBtn.focus();
+      }
+
+      nextBtn.addEventListener("click", function () {
+        if (currentIndex < questions.length - 1) {
+          currentIndex++;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      });
+
+      restartBtn.addEventListener("click", function () {
+        currentIndex = 0;
+        score = 0;
+        wrongHistory = [];
+        resultScreen.classList.add("hidden");
+        quizScreen.classList.remove("hidden");
+        renderQuestion();
+      });
+
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>

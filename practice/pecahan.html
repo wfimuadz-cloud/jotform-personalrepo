@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latihan Pecahan KSSR (Tahun 5 & 6)</title>
+  <style>
+    :root {
+      --bg: #0f1220;
+      --surface: #181d33;
+      --surface-alt: #202744;
+      --border: #2f385c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --amber: #fbbf24;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --red: #fb7185;
+      --red-bg: rgba(251, 113, 133, 0.14);
+      --focus: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .app-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge-level {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .score-pill {
+      color: var(--amber);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 5%;
+      background: linear-gradient(90deg, var(--cyan), var(--amber));
+      transition: width 0.25s ease;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topic-tag {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .question-text {
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--text);
+      word-wrap: break-word;
+    }
+
+    /* Stacked fraction styling */
+    .mixed {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      gap: 3px;
+      margin: 0 2px;
+    }
+
+    .whole {
+      font-weight: 700;
+      font-size: 1.08em;
+      color: var(--text);
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 2px;
+      font-weight: 700;
+    }
+
+    .frac .num {
+      color: var(--amber);
+      padding: 0 4px 2px 4px;
+      border-bottom: 2px solid var(--text);
+      font-size: 0.95em;
+      min-width: 1.2em;
+      text-align: center;
+    }
+
+    .frac .den {
+      color: var(--cyan);
+      padding: 2px 4px 0 4px;
+      font-size: 0.95em;
+      min-width: 1.2em;
+      text-align: center;
+    }
+
+    .legend-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .legend-hint span strong.amb { color: var(--amber); }
+    .legend-hint span strong.cya { color: var(--cyan); }
+
+    .visual-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .visual-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .visual-caption {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 440px) {
+      .options-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 58px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+    }
+
+    .option-btn:focus-visible,
+    .primary-btn:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .opt-letter {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .opt-value {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .opt-status {
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .option-btn.is-correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+
+    .option-btn.is-correct .opt-letter {
+      background: var(--green);
+      color: #06281e;
+      border-color: var(--green);
+    }
+
+    .option-btn.is-wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+    }
+
+    .option-btn.is-wrong .opt-letter {
+      background: var(--red);
+      color: #2b060d;
+      border-color: var(--red);
+    }
+
+    .feedback-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .feedback-box.show {
+      display: flex;
+    }
+
+    .feedback-box.correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+
+    .feedback-box.wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+    }
+
+    .feedback-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-box.correct .feedback-title {
+      color: var(--green);
+    }
+
+    .feedback-box.wrong .feedback-title {
+      color: var(--red);
+    }
+
+    .feedback-text {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--cyan);
+      color: #07131a;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary-btn:hover {
+      background: #38e1fa;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Results view */
+    .result-hero {
+      text-align: center;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-score {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1.1;
+    }
+
+    .result-band {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .result-msg {
+      font-size: 0.96rem;
+      color: var(--text);
+      max-width: 44ch;
+    }
+
+    .review-heading {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--amber);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92rem;
+    }
+
+    .review-q {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .review-ans {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .review-user {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .review-exp {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Kuiz Pecahan Matematik Tahun 5 dan 6">
+    <header class="header">
+      <div class="title-row">
+        <h1 class="app-title">Latihan Pecahan KSSR</h1>
+        <span class="badge-level">Tahun 5 &amp; 6</span>
+      </div>
+      <div class="stats-row">
+        <span id="progress-label" aria-live="polite">Soalan 1 / 20</span>
+        <span id="score-label" class="score-pill" aria-live="polite">Markah: 0</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1" id="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </header>
+
+    <!-- Quiz Screen -->
+    <section class="card" id="quiz-screen" aria-labelledby="question-heading">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <span class="topic-tag" id="topic-tag">Pemahaman Pecahan</span>
+        <div class="legend-hint" aria-hidden="true">
+          <span><strong class="amb">Pengangka</strong></span>
+          <span><strong class="cya">Penyebut</strong></span>
+        </div>
+      </div>
+
+      <div class="question-text" id="question-heading"></div>
+
+      <div class="visual-box hidden" id="visual-container"></div>
+
+      <div class="options-grid" id="options-container" role="group" aria-label="Pilihan jawapan"></div>
+
+      <div class="feedback-box" id="feedback-box" role="status" aria-live="polite">
+        <div class="feedback-title" id="feedback-title"></div>
+        <p class="feedback-text" id="feedback-text"></p>
+      </div>
+
+      <button type="button" class="primary-btn hidden" id="next-btn">Seterusnya &rarr;</button>
+    </section>
+
+    <!-- Results Screen -->
+    <section class="card hidden" id="result-screen" aria-labelledby="result-heading">
+      <div class="result-hero">
+        <h2 id="result-heading" class="result-band">Keputusan Kuiz</h2>
+        <div class="result-score" id="final-score">0 / 20</div>
+        <p class="result-msg" id="result-message"></p>
+      </div>
+
+      <div id="review-section">
+        <h3 class="review-heading" id="review-heading">Semakan Soalan yang Salah</h3>
+        <div class="review-list" id="review-list"></div>
+      </div>
+
+      <button type="button" class="primary-btn" id="restart-btn">&#8635; Cuba Lagi</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      function f(n, d) {
+        return '<span class="frac" aria-label="' + n + ' per ' + d + '">' +
+          '<span class="num">' + n + '</span>' +
+          '<span class="den">' + d + '</span>' +
+          '</span>';
+      }
+
+      function m(w, n, d) {
+        return '<span class="mixed" aria-label="' + w + ' dan ' + n + ' per ' + d + '">' +
+          '<span class="whole">' + w + '</span>' + f(n, d) +
+          '</span>';
+      }
+
+      function svgBar(total, shaded, label) {
+        var w = 280;
+        var h = 44;
+        var cellW = w / total;
+        var rects = "";
+        for (var i = 0; i < total; i++) {
+          var fill = i < shaded ? "#fbbf24" : "#181d33";
+          rects += '<rect x="' + (i * cellW) + '" y="2" width="' + cellW + '" height="' + (h - 4) + '" fill="' + fill + '" stroke="#22d3ee" stroke-width="2"/>';
+        }
+        return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="280" height="44" role="img" aria-label="' + label + '">' + rects + '</svg>' +
+          '<span class="visual-caption">' + label + '</span>';
+      }
+
+      function svgCircle(total, shaded, label) {
+        var cx = 65, cy = 65, r = 56;
+        var paths = "";
+        for (var i = 0; i < total; i++) {
+          var a1 = (i * 2 * Math.PI / total) - Math.PI / 2;
+          var a2 = ((i + 1) * 2 * Math.PI / total) - Math.PI / 2;
+          var x1 = cx + r * Math.cos(a1);
+          var y1 = cy + r * Math.sin(a1);
+          var x2 = cx + r * Math.cos(a2);
+          var y2 = cy + r * Math.sin(a2);
+          var largeArc = (2 * Math.PI / total) > Math.PI ? 1 : 0;
+          var fill = i < shaded ? "#fbbf24" : "#181d33";
+          paths += '<path d="M' + cx + ',' + cy + ' L' + x1.toFixed(2) + ',' + y1.toFixed(2) +
+            ' A' + r + ',' + r + ' 0 ' + largeArc + ',1 ' + x2.toFixed(2) + ',' + y2.toFixed(2) +
+            ' Z" fill="' + fill + '" stroke="#22d3ee" stroke-width="2"/>';
+        }
+        return '<svg viewBox="0 0 130 130" width="130" height="130" role="img" aria-label="' + label + '">' + paths + '</svg>' +
+          '<span class="visual-caption">' + label + '</span>';
+      }
+
+      function svgNumberLine(den, targetNum, label) {
+        var w = 290, h = 56, startX = 20, endX = 270, y = 26;
+        var step = (endX - startX) / den;
+        var out = '<line x1="' + startX + '" y1="' + y + '" x2="' + endX + '" y2="' + y + '" stroke="#22d3ee" stroke-width="3"/>';
+        for (var i = 0; i <= den; i++) {
+          var x = startX + i * step;
+          out += '<line x1="' + x + '" y1="' + (y - 8) + '" x2="' + x + '" y2="' + (y + 8) + '" stroke="#f1f5f9" stroke-width="2"/>';
+          if (i === 0 || i === den) {
+            out += '<text x="' + x + '" y="' + (y + 24) + '" fill="#94a3b8" font-size="13" font-weight="bold" text-anchor="middle">' + (i === 0 ? "0" : "1") + '</text>';
+          }
+          if (i === targetNum) {
+            out += '<circle cx="' + x + '" cy="' + y + '" r="6" fill="#fbbf24" stroke="#0f1220" stroke-width="2"/>';
+            out += '<text x="' + x + '" y="' + (y - 12) + '" fill="#fbbf24" font-size="13" font-weight="bold" text-anchor="middle">P</text>';
+          }
+        }
+        return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="290" height="56" role="img" aria-label="' + label + '">' + out + '</svg>' +
+          '<span class="visual-caption">' + label + '</span>';
+      }
+
+      function svgPizza(total, shaded, label) {
+        return svgCircle(total, shaded, label);
+      }
+
+      function svgCompareBars() {
+        var w = 280, h = 76;
+        var out = '';
+        // Bar 1: 3/4
+        for (var i = 0; i < 4; i++) {
+          out += '<rect x="' + (i * 70) + '" y="4" width="70" height="26" fill="' + (i < 3 ? "#fbbf24" : "#181d33") + '" stroke="#22d3ee" stroke-width="2"/>';
+        }
+        // Bar 2: 2/3
+        for (var j = 0; j < 3; j++) {
+          var cw = 280 / 3;
+          out += '<rect x="' + (j * cw).toFixed(2) + '" y="44" width="' + cw.toFixed(2) + '" height="26" fill="' + (j < 2 ? "#fbbf24" : "#181d33") + '" stroke="#22d3ee" stroke-width="2"/>';
+        }
+        return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="280" height="76" role="img" aria-label="Perbandingan jalur 3/4 di atas dan 2/3 di bawah">' + out + '</svg>' +
+          '<span class="visual-caption">Atas: 3/4 bahagian berlorek | Bawah: 2/3 bahagian berlorek</span>';
+      }
+
+      var questions = [
+        // Q1-6: PEMAHAMAN
+        {
+          topic: "Pemahaman Pecahan",
+          text: "Nyatakan pecahan bagi bahagian yang berlorek dalam rajah di bawah.",
+          visual: svgBar(8, 3, "3 daripada 8 bahagian sama besar berlorek"),
+          options: [f(3, 8), f(5, 8), f(3, 5), f(8, 3)],
+          correct: 0,
+          correctExp: "Terdapat 3 bahagian berlorek (pengangka) daripada 8 bahagian sama besar semuanya (penyebut), jadi pecahannya ialah 3/8.",
+          wrongExps: [
+            "",
+            "Kamu mengira 5 bahagian yang tidak berlorek sebagai pengangka, bukan bahagian yang berlorek.",
+            "Kamu membandingkan 3 bahagian berlorek dengan 5 bahagian kosong sebagai penyebut, bukannya jumlah semua 8 bahagian.",
+            "Kamu menukar kedudukan pengangka dan penyebut."
+          ]
+        },
+        {
+          topic: "Pemahaman Pecahan",
+          text: "Pecahan manakah yang setara dengan " + f(2, 5) + "?",
+          visual: "",
+          options: [f(4, 5), f(6, 15), f(2, 10), f(5, 8)],
+          correct: 1,
+          correctExp: "Darabkan pengangka dan penyebut dengan 3: 2 × 3 = 6 dan 5 × 3 = 15, menghasilkan 6/15.",
+          wrongExps: [
+            "Kamu hanya mendarabkan pengangka dengan 2 tetapi membiarkan penyebut kekal 5.",
+            "",
+            "Kamu hanya mendarabkan penyebut dengan 2 tetapi membiarkan pengangka kekal 2.",
+            "Kamu menambah 3 kepada pengangka dan penyebut, sedangkan pecahan setara memerlukan operasi darab atau bahagi."
+          ]
+        },
+        {
+          topic: "Pemahaman Pecahan",
+          text: "Permudahkan " + f(12, 18) + " kepada bentuk termudah.",
+          visual: "",
+          options: [f(6, 9), f(4, 6), f(2, 3), f(3, 4)],
+          correct: 2,
+          correctExp: "Bahagikan pengangka dan penyebut dengan faktor sepunya terbesar iaitu 6: 12 ÷ 6 = 2 dan 18 ÷ 6 = 3.",
+          wrongExps: [
+            "Kamu hanya membahagi dengan 2; pecahan 6/9 masih boleh dibahagi dengan 3.",
+            "Kamu hanya membahagi dengan 3; pecahan 4/6 masih boleh dibahagi dengan 2.",
+            "",
+            "Kamu tersilap membahagi 12 dan 18 dengan nombor yang berbeza."
+          ]
+        },
+        {
+          topic: "Pemahaman Pecahan",
+          text: "Antara pecahan berikut, yang manakah mempunyai nilai paling besar?",
+          visual: svgCompareBars(),
+          options: [f(3, 4), f(2, 3), f(1, 2), f(5, 12)],
+          correct: 0,
+          correctExp: "Tukarkan kepada penyebut sepunya 12: 3/4 = 9/12, 2/3 = 8/12, 1/2 = 6/12, dan 5/12. Maka 3/4 paling besar.",
+          wrongExps: [
+            "",
+            "2/3 bersamaan 8/12, yang masih kecil sedikit berbanding 3/4 (9/12).",
+            "1/2 bersamaan 6/12, iaitu separuh sahaja berbanding 3/4 (9/12).",
+            "Kamu memilih penyebut paling besar (12), padahal penyebut besar bermaksud bahagiannya lebih kecil."
+          ]
+        },
+        {
+          topic: "Pemahaman Pecahan",
+          text: "Tukarkan pecahan tak wajar " + f(11, 4) + " kepada nombor bercampur.",
+          visual: svgNumberLine(4, 3, "Titik P menunjukkan 3/4 selepas nombor bulat"),
+          options: [m(1, 7, 4), m(2, 1, 4), m(2, 3, 4), m(3, 1, 4)],
+          correct: 2,
+          correctExp: "Bahagikan 11 dengan 4: dapat 2 sebagai nombor bulat dan baki 3 sebagai pengangka, menjadi 2 3/4.",
+          wrongExps: [
+            "Kamu hanya menolak 4 sekali sahaja (11 - 4 = 7), meninggalkan pengangka yang masih tak wajar.",
+            "Kamu betul mendapat 2 kumpulan 4, tetapi tersilap mengira baki sebagai 1 bukannya 3.",
+            "",
+            "3 × 4 = 12 sudah melebihi pengangka asal iaitu 11."
+          ]
+        },
+        {
+          topic: "Pemahaman Pecahan",
+          text: "Berapakah nilai bagi " + f(2, 3) + " daripada 6 keping piza?",
+          visual: svgPizza(6, 4, "6 keping piza dibahagi kepada 3 kumpulan (2 keping setiap kumpulan)"),
+          options: ["2 keping", "3 keping", "4 keping", "5 keping"],
+          correct: 2,
+          correctExp: "Bahagikan 6 keping kepada 3 bahagian sama banyak (6 ÷ 3 = 2 keping setiap bahagian), kemudian darab 2 = 4 keping.",
+          wrongExps: [
+            "Kamu hanya mencari nilai 1/3 daripada 6 (iaitu 2), terlupa mendarab dengan pengangka 2.",
+            "Kamu membahagikan 6 dengan pengangka 2 (6 ÷ 2 = 3), bukannya penyebut 3.",
+            "",
+            "Kamu menolak atau menambah nombor secara rawak tanpa membahagikan 6 kepada 3 kumpulan."
+          ]
+        },
+
+        // Q7-14: PENGIRAAN
+        {
+          topic: "Pengiraan Pecahan",
+          text: "Hitung " + f(3, 10) + " + " + f(4, 10) + " =",
+          visual: "",
+          options: [f(7, 20), f(7, 10), f(1, 10), f(12, 10)],
+          correct: 1,
+          correctExp: "Apabila penyebut sama (10), tambah pengangka sahaja: 3 + 4 = 7, manakala penyebut kekal 10.",
+          wrongExps: [
+            "Kamu menambah penyebut sekali (10 + 10 = 20), sedangkan penyebut yang sama mesti dikekalkan.",
+            "",
+            "Kamu menolak pengangka (4 - 3 = 1) sedangkan soalannya ialah operasi tambah.",
+            "Kamu mendarab pengangka (3 × 4 = 12) bukannya menambah."
+          ]
+        },
+        {
+          topic: "Pengiraan Pecahan",
+          text: "Hitung " + f(1, 2) + " + " + f(1, 3) + " =",
+          visual: "",
+          options: [f(2, 5), f(2, 6), f(5, 6), f(1, 6)],
+          correct: 2,
+          correctExp: "Samakan penyebut kepada 6: 1/2 = 3/6 dan 1/3 = 2/6. Kemudian 3/6 + 2/6 = 5/6.",
+          wrongExps: [
+            "Kamu terus menambah pengangka (1+1) dan penyebut (2+3) tanpa menyamakan penyebut terlebih dahulu.",
+            "Kamu betul menyamakan penyebut kepada 6, tetapi terlupa mendarab pengangka masing-masing.",
+            "",
+            "Kamu menolak 3/6 - 2/6 = 1/6 bukannya menambah."
+          ]
+        },
+        {
+          topic: "Pengiraan Pecahan",
+          text: "Hitung " + f(5, 6) + " − " + f(1, 2) + " dalam bentuk termudah.",
+          visual: "",
+          options: [f(4, 4), f(2, 6), f(1, 3), f(4, 6)],
+          correct: 2,
+          correctExp: "Tukarkan 1/2 kepada 3/6. Kemudian 5/6 − 3/6 = 2/6, dan permudahkan kepada 1/3.",
+          wrongExps: [
+            "Kamu menolak penyebut sekali (6 - 2 = 4) tanpa menyamakan penyebut.",
+            "Jawapan 2/6 betul nilainya tetapi belum dipermudahkan kepada bentuk termudah.",
+            "",
+            "Kamu menolak 5 - 1 = 4 tanpa menukar 1/2 kepada 3/6 terlebih dahulu."
+          ]
+        },
+        {
+          topic: "Pengiraan Pecahan",
+          text: "Hitung " + m(1, 1, 4) + " + " + m(2, 1, 2) + " =",
+          visual: "",
+          options: [m(3, 2, 6), m(3, 3, 4), m(3, 1, 4), m(4, 1, 4)],
+          correct: 1,
+          correctExp: "Tambah nombor bulat: 1 + 2 = 3. Tukar 1/2 kepada 2/4, lalu 1/4 + 2/4 = 3/4. Jumlahnya ialah 3 3/4.",
+          wrongExps: [
+            "Kamu menambah pengangka (1+1) dan penyebut (4+2) tanpa menyamakan penyebut.",
+            "",
+            "Kamu terlupa menukar 1/2 kepada 2/4 sebelum menambah dengan 1/4.",
+            "Jumlah bahagian pecahan ialah 3/4, belum cukup 1 penuh untuk menjadikan nombor bulat 4."
+          ]
+        },
+        {
+          topic: "Pengiraan Pecahan",
+          text: "Hitung " + m(3, 1, 5) + " − " + m(1, 3, 5) + " =",
+          visual: "",
+          options: [m(2, 2, 5), m(1, 3, 5), m(2, 3, 5), m(1, 2, 5)],
+          correct: 1,
+          correctExp: "Pinjam 1 daripada 3 menjadi 2 6/5. Kemudian tolak: (2 − 1) + (6/5 − 3/5) = 1 3/5.",
+          wrongExps: [
+            "Kamu menolak secara terbalik (3/5 − 1/5 = 2/5) tanpa meminjam 1 daripada nombor bulat 3.",
+            "",
+            "Kamu meminjam 1 menjadi 6/5, tetapi terlupa mengurangkan nombor bulat 3 kepada 2.",
+            "Kamu tersilap mengira baki selepas meminjam: 6/5 − 3/5 = 3/5, bukan 2/5."
+          ]
+        },
+        {
+          topic: "Pengiraan Pecahan",
+          text: "Hitung " + f(3, 8) + " × 16 =",
+          visual: "",
+          options: ["6", "8", "48", f(3, 128)],
+          correct: 0,
+          correctExp: "Bahagikan 16 dengan penyebut 8 (16 ÷ 8 = 2), kemudian darab dengan pengangka 3: 2 × 3 = 6.",
+          wrongExps: [
+            "",
+            "Kamu hanya membahagi 16 ÷ 2, bukan 16 ÷ 8 × 3.",
+            "Kamu mendarab 3 × 16 = 48 tetapi terlupa membahagi dengan penyebut 8.",
+            "Kamu mendarab penyebut 8 dengan 16 (8 × 16 = 128), sedangkan 16 ialah nombor bulat (16/1)."
+          ]
+        },
+        {
+          topic: "Pengiraan Pecahan",
+          text: "Hitung " + m(1, 2, 3) + " × 9 =",
+          visual: "",
+          options: ["15", "9", "6", "12"],
+          correct: 0,
+          correctExp: "Tukarkan 1 2/3 kepada pecahan tak wajar 5/3. Kemudian 5/3 × 9 = 5 × 3 = 15.",
+          wrongExps: [
+            "",
+            "Kamu hanya mendarab nombor bulat 1 × 9 = 9 dan mengabaikan pecahan 2/3.",
+            "Kamu hanya mengira 2/3 × 9 = 6 dan terlupa menambah 1 × 9 = 9.",
+            "Kamu tersilap menukar 1 2/3 kepada 4/3 (4/3 × 9 = 12), sedangkan (1 × 3) + 2 = 5."
+          ]
+        },
+        {
+          topic: "Pengiraan Pecahan",
+          text: "Berapakah " + f(3, 5) + " daripada 45?",
+          visual: "",
+          options: ["9", "15", "27", "75"],
+          correct: 2,
+          correctExp: "Bahagikan 45 dengan 5 dapat 9, kemudian darab dengan 3: 9 × 3 = 27.",
+          wrongExps: [
+            "9 ialah nilai bagi 1/5 daripada 45; kamu terlupa mendarab dengan pengangka 3.",
+            "Kamu membahagikan 45 dengan pengangka 3 (45 ÷ 3 = 15), bukannya penyebut 5.",
+            "",
+            "Kamu menyongsangkan pecahan menjadi 5/3 × 45 = 75."
+          ]
+        },
+
+        // Q15-20: PENYELESAIAN MASALAH
+        {
+          topic: "Penyelesaian Masalah",
+          text: "Aiman memotong sebiji kek kepada 8 bahagian sama besar. Dia makan " + f(1, 4) + " daripada kek itu dan memberi " + f(3, 8) + " kepada adiknya. Berapakah jumlah pecahan kek yang telah dimakan dan diberi?",
+          visual: svgCircle(8, 5, "2/8 (Aiman) + 3/8 (adik) = 5/8 bahagian kek"),
+          options: [f(4, 12), f(5, 8), f(4, 8), f(1, 8)],
+          correct: 1,
+          correctExp: "Tukarkan 1/4 kepada 2/8. Jumlah bahagian ialah 2/8 + 3/8 = 5/8 daripada kek.",
+          wrongExps: [
+            "Kamu terus menambah pengangka (1+3) dan penyebut (4+8) tanpa menyamakan penyebut.",
+            "",
+            "Kamu hanya menambah pengangka (1+3 = 4) tanpa menukar 1/4 kepada 2/8.",
+            "Kamu menolak 3/8 − 2/8 = 1/8 sedangkan soalan meminta jumlah kedua-duanya."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah",
+          text: "Siti mempunyai wang saku sebanyak RM20. Dia membelanjakan " + f(2, 5) + " daripada wangnya untuk membeli buku latihan. Berapakah harga buku itu?",
+          visual: "",
+          options: ["RM4", "RM8", "RM12", "RM10"],
+          correct: 1,
+          correctExp: "Harga buku ialah 2/5 × RM20 = 2 × RM4 = RM8.",
+          wrongExps: [
+            "RM4 ialah nilai bagi 1/5 daripada RM20; kamu terlupa mendarab dengan 2.",
+            "",
+            "RM12 ialah baki wang Siti yang tinggal, bukan harga buku yang dibeli.",
+            "Kamu membahagi RM20 dengan pengangka 2 (RM20 ÷ 2 = RM10), bukannya penyebut 5."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah",
+          text: "Ravi mengulang kaji pelajaran selama " + m(1, 1, 2) + " jam pada waktu petang. Berapa minitkah tempoh masa itu?",
+          visual: "",
+          options: ["60 minit", "75 minit", "90 minit", "120 minit"],
+          correct: 2,
+          correctExp: "1 jam = 60 minit dan 1/2 jam = 30 minit. Jumlahnya ialah 60 + 30 = 90 minit.",
+          wrongExps: [
+            "60 minit ialah 1 jam sahaja; kamu terlupa menambah 1/2 jam (30 minit).",
+            "Kamu menganggap 1/2 jam ialah 15 minit (60 + 15 = 75), sedangkan 1/2 daripada 60 minit ialah 30 minit.",
+            "",
+            "120 minit bersamaan 2 jam penuh, bukan 1 1/2 jam."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah",
+          text: "Sebuah botol mengandungi " + f(7, 10) + " liter air sirap. Ibu menuang " + f(2, 5) + " liter air sirap ke dalam gelas. Berapa literkah baki air sirap di dalam botol?",
+          visual: "",
+          options: [f(5, 5), f(5, 10), f(3, 10), f(11, 10)],
+          correct: 2,
+          correctExp: "Tukarkan 2/5 kepada 4/10. Baki air sirap ialah 7/10 − 4/10 = 3/10 liter.",
+          wrongExps: [
+            "Kamu menolak pengangka (7-2) dan penyebut (10-5) tanpa menyamakan penyebut.",
+            "Kamu menolak 7 − 2 = 5 tanpa menukar 2/5 kepada 4/10 terlebih dahulu.",
+            "",
+            "Kamu menambah 7/10 + 4/10 = 11/10 sedangkan air dituang keluar (operasi tolak)."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah (2 Langkah)",
+          text: "Puan Aminah membeli 24 biji karipap. " + f(1, 3) + " daripadanya berinti kentang dan selebihnya berinti sardin. Berapa bijikah karipap berinti sardin?",
+          visual: "",
+          options: ["8 biji", "12 biji", "16 biji", "21 biji"],
+          correct: 2,
+          correctExp: "Langkah 1: Karipap kentang = 1/3 × 24 = 8 biji. Langkah 2: Karipap sardin = 24 − 8 = 16 biji.",
+          wrongExps: [
+            "8 biji ialah bilangan karipap kentang; kamu belum menolak daripada 24 untuk mencari karipap sardin.",
+            "Kamu membahagi 24 dengan 2 (separuh), bukan mencari baki 2/3 daripada 24.",
+            "",
+            "Kamu menolak 24 − 3 = 21 menggunakan penyebut 3 tanpa mengira 1/3 daripada 24."
+          ]
+        },
+        {
+          topic: "Penyelesaian Masalah (2 Langkah)",
+          text: "Encik Lim mempunyai RM40. Dia menggunakan " + f(1, 4) + " daripada wangnya untuk membeli buah dan " + f(3, 8) + " untuk membeli ikan. Berapakah baki wang Encik Lim?",
+          visual: "",
+          options: ["RM15", "RM25", "RM10", "RM30"],
+          correct: 0,
+          correctExp: "Langkah 1: Wang dibelanjakan = (1/4 × RM40) + (3/8 × RM40) = RM10 + RM15 = RM25. Langkah 2: Baki wang = RM40 − RM25 = RM15.",
+          wrongExps: [
+            "",
+            "RM25 ialah jumlah wang yang dibelanjakan; kamu terlupa menolak RM25 daripada RM40 untuk mendapat baki.",
+            "RM10 ialah harga buah sahaja (1/4 × RM40), belum dikira pembelian ikan dan baki.",
+            "RM30 ialah baki selepas membeli buah sahaja, sebelum ditolak harga ikan (RM15)."
+          ]
+        }
+      ];
+
+      var currentIndex = 0;
+      var score = 0;
+      var answered = false;
+      var wrongHistory = [];
+
+      var progressLabel = document.getElementById("progress-label");
+      var scoreLabel = document.getElementById("score-label");
+      var progressBar = document.getElementById("progress-bar");
+      var progressFill = document.getElementById("progress-fill");
+      var topicTag = document.getElementById("topic-tag");
+      var questionHeading = document.getElementById("question-heading");
+      var visualContainer = document.getElementById("visual-container");
+      var optionsContainer = document.getElementById("options-container");
+      var feedbackBox = document.getElementById("feedback-box");
+      var feedbackTitle = document.getElementById("feedback-title");
+      var feedbackText = document.getElementById("feedback-text");
+      var nextBtn = document.getElementById("next-btn");
+      var quizScreen = document.getElementById("quiz-screen");
+      var resultScreen = document.getElementById("result-screen");
+      var finalScore = document.getElementById("final-score");
+      var resultMessage = document.getElementById("result-message");
+      var reviewSection = document.getElementById("review-section");
+      var reviewList = document.getElementById("review-list");
+      var restartBtn = document.getElementById("restart-btn");
+
+      var letters = ["A", "B", "C", "D"];
+
+      function renderQuestion() {
+        answered = false;
+        var q = questions[currentIndex];
+        var num = currentIndex + 1;
+
+        progressLabel.textContent = "Soalan " + num + " / " + questions.length;
+        scoreLabel.textContent = "Markah: " + score;
+        progressBar.setAttribute("aria-valuenow", String(num));
+        progressFill.style.width = ((num / questions.length) * 100) + "%";
+
+        topicTag.textContent = q.topic;
+        questionHeading.innerHTML = num + ". " + q.text;
+
+        if (q.visual) {
+          visualContainer.innerHTML = q.visual;
+          visualContainer.classList.remove("hidden");
+        } else {
+          visualContainer.innerHTML = "";
+          visualContainer.classList.add("hidden");
+        }
+
+        feedbackBox.className = "feedback-box";
+        feedbackTitle.textContent = "";
+        feedbackText.textContent = "";
+        nextBtn.classList.add("hidden");
+        nextBtn.innerHTML = num === questions.length ? "Lihat Keputusan &rarr;" : "Seterusnya &rarr;";
+
+        optionsContainer.innerHTML = "";
+        for (var i = 0; i < q.options.length; i++) {
+          (function (idx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-btn";
+            btn.setAttribute("aria-label", "Pilihan " + letters[idx]);
+            btn.innerHTML =
+              '<span class="opt-left">' +
+                '<span class="opt-letter">' + letters[idx] + '</span>' +
+                '<span class="opt-value">' + q.options[idx] + '</span>' +
+              '</span>' +
+              '<span class="opt-status" aria-hidden="true"></span>';
+
+            btn.addEventListener("click", function () {
+              handleAnswer(idx);
+            });
+            optionsContainer.appendChild(btn);
+          })(i);
+        }
+      }
+
+      function handleAnswer(selectedIdx) {
+        if (answered) return;
+        answered = true;
+
+        var q = questions[currentIndex];
+        var buttons = optionsContainer.querySelectorAll(".option-btn");
+        var isCorrect = selectedIdx === q.correct;
+
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].disabled = true;
+          var statusSpan = buttons[i].querySelector(".opt-status");
+          if (i === q.correct) {
+            buttons[i].classList.add("is-correct");
+            statusSpan.textContent = "✓ Betul";
+          } else if (i === selectedIdx && !isCorrect) {
+            buttons[i].classList.add("is-wrong");
+            statusSpan.textContent = "✗ Salah";
+          }
+        }
+
+        if (isCorrect) {
+          score++;
+          scoreLabel.textContent = "Markah: " + score;
+          feedbackBox.className = "feedback-box show correct";
+          feedbackTitle.textContent = "✓ Betul!";
+          feedbackText.textContent = q.correctExp;
+        } else {
+          feedbackBox.className = "feedback-box show wrong";
+          feedbackTitle.textContent = "✗ Belum tepat";
+          feedbackText.textContent = q.wrongExps[selectedIdx] + " " + q.correctExp;
+          wrongHistory.push({
+            number: currentIndex + 1,
+            questionHtml: q.text,
+            userHtml: letters[selectedIdx] + ". " + q.options[selectedIdx],
+            correctHtml: letters[q.correct] + ". " + q.options[q.correct],
+            explanation: q.correctExp
+          });
+        }
+
+        nextBtn.classList.remove("hidden");
+        nextBtn.focus();
+      }
+
+      function showResults() {
+        quizScreen.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+
+        finalScore.textContent = score + " / " + questions.length;
+
+        var msg = "";
+        if (score >= 18) {
+          msg = "Cemerlang! Penguasaan pecahan kamu sangat mantap dan bersedia untuk peperiksaan!";
+        } else if (score >= 14) {
+          msg = "Bagus sekali! Kamu sudah faham kebanyakan konsep pecahan. Teruskan berlatih untuk skor penuh!";
+        } else if (score >= 10) {
+          msg = "Usaha yang baik! Kamu di landasan yang betul. Semak semula langkah menyamakan penyebut dan permudahkan pecahan.";
+        } else {
+          msg = "Jangan putus asa! Cuba ulang kaji konsep asas pengangka dan penyebut, kemudian cuba kuiz ini sekali lagi.";
+        }
+        resultMessage.textContent = msg;
+
+        reviewList.innerHTML = "";
+        if (wrongHistory.length === 0) {
+          reviewSection.classList.add("hidden");
+        } else {
+          reviewSection.classList.remove("hidden");
+          for (var i = 0; i < wrongHistory.length; i++) {
+            var item = wrongHistory[i];
+            var div = document.createElement("div");
+            div.className = "review-item";
+            div.innerHTML =
+              '<div class="review-q">Soalan ' + item.number + ': ' + item.questionHtml + '</div>' +
+              '<div class="review-user">✗ Jawapan kamu: ' + item.userHtml + '</div>' +
+              '<div class="review-ans">✓ Jawapan betul: ' + item.correctHtml + '</div>' +
+              '<div class="review-exp">' + item.explanation + '</div>';
+            reviewList.appendChild(div);
+          }
+        }
+        restartBtn.focus();
+      }
+
+      nextBtn.addEventListener("click", function () {
+        if (currentIndex < questions.length - 1) {
+          currentIndex++;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      });
+
+      restartBtn.addEventListener("click", function () {
+        currentIndex = 0;
+        score = 0;
+        wrongHistory = [];
+        resultScreen.classList.add("hidden");
+        quizScreen.classList.remove("hidden");
+        renderQuestion();
+      });
+
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>
